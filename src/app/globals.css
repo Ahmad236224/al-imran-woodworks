@@ -1,0 +1,611 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   AL-IMRAN WOOD WORKS — DESIGN TOKENS
+   Palette drawn from the materials: ivory plaster, parchment, walnut, bronze
+   hardware, and the near-black of a lacquered entrance at dusk.
+   Text pairings are chosen for WCAG AA (see docs/DESIGN-SYSTEM.md).
+   ========================================================================== */
+@theme {
+  --color-gallery: #faf7f2;
+  --color-ivory: #f4efe6;
+  --color-parchment: #e8e0d2;
+  --color-linen: #d9cfbe;
+  --color-stone: #8f877e;
+  --color-stone-ink: #5f574e; /* secondary text on light — 6.2:1 on ivory */
+  --color-charcoal: #24201c; /* primary text on light */
+  --color-espresso: #2e231c;
+  --color-ebony: #16110e; /* darkest surface */
+  --color-walnut: #74513a; /* accent text on light — 6.6:1 on ivory */
+  --color-bronze: #a88b66; /* accents on dark, rules, never small text on light */
+  --color-bronze-light: #cdb595; /* accent text on dark — 8.9:1 on ebony */
+  --color-mist: #b8ada0; /* secondary text on dark — 8.4:1 on ebony */
+
+  --font-serif: var(--font-display), "Times New Roman", serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-xs: 30rem;
+}
+
+:root {
+  --gutter: clamp(1rem, 0.55rem + 2.2vw, 3.5rem);
+  --max: 90rem;
+  --section-y: clamp(5rem, 3rem + 8vw, 11rem);
+  --section-y-tight: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+  --header-h: 4.5rem;
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------- base -- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-walnut);
+    color: var(--color-gallery);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-walnut);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  [data-tone="dark"] :focus-visible {
+    outline-color: var(--color-bronze-light);
+  }
+  img,
+  svg {
+    max-width: 100%;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ------------------------------------------------------------ type scale -- */
+@utility display-xl {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.9rem, 1rem + 6vw, 8.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+@utility display-l {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 1.4rem + 4.6vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+@utility display-m {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 1.35rem + 2.9vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+@utility display-s {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+@utility title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.2rem + 0.55vw, 1.75rem);
+  line-height: 1.2;
+}
+@utility lead {
+  font-size: clamp(1.075rem, 0.98rem + 0.42vw, 1.35rem);
+  line-height: 1.6;
+}
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+@utility meta {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+@utility numeral {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ---------------------------------------------------------------- layout -- */
+@utility shell {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility section {
+  padding-block: var(--section-y);
+}
+@utility section-tight {
+  padding-block: var(--section-y-tight);
+}
+/* 12-column editorial grid. Mobile collapses to 4 columns. */
+@utility grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+@utility hairline {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.18;
+}
+@utility measure {
+  max-width: 38rem;
+}
+
+/* ------------------------------------------------------------ components -- */
+@layer components {
+  /* Underlined text link with a drawing underline on hover. */
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 0.15em;
+    transition: background-size 0.6s var(--ease-craft);
+  }
+  .link-line:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+  .link-reveal {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 0.15em;
+    transition: background-size 0.6s var(--ease-craft);
+  }
+  .link-reveal:hover,
+  .link-reveal:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Buttons — rectangular, architectural; no pills, no gradients. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.9rem 1.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    border: 1px solid currentColor;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      color 0.5s var(--ease-craft),
+      border-color 0.5s var(--ease-craft),
+      background-color 0.5s var(--ease-craft);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.55s var(--ease-craft);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: scaleY(1);
+  }
+  .btn svg {
+    transition: transform 0.55s var(--ease-craft);
+  }
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+  .btn[aria-disabled="true"],
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .btn[aria-disabled="true"]::before,
+  .btn:disabled::before {
+    display: none;
+  }
+
+  /* Solid dark → hover fills bronze-light from below */
+  .btn-solid {
+    background: var(--color-charcoal);
+    color: var(--color-gallery);
+    border-color: var(--color-charcoal);
+  }
+  .btn-solid::before {
+    background: var(--color-walnut);
+  }
+  .btn-solid:hover {
+    border-color: var(--color-walnut);
+  }
+  /* Outline on light */
+  .btn-outline {
+    color: var(--color-charcoal);
+    border-color: color-mix(in srgb, var(--color-charcoal) 35%, transparent);
+  }
+  .btn-outline::before {
+    background: var(--color-charcoal);
+  }
+  .btn-outline:hover,
+  .btn-outline:focus-visible {
+    color: var(--color-gallery);
+    border-color: var(--color-charcoal);
+  }
+  /* Solid light (for dark sections) */
+  .btn-light {
+    background: var(--color-ivory);
+    color: var(--color-ebony);
+    border-color: var(--color-ivory);
+  }
+  .btn-light::before {
+    background: var(--color-bronze-light);
+  }
+  /* Outline on dark */
+  .btn-ghost {
+    color: var(--color-ivory);
+    border-color: color-mix(in srgb, var(--color-ivory) 40%, transparent);
+  }
+  .btn-ghost::before {
+    background: var(--color-ivory);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    color: var(--color-ebony);
+    border-color: var(--color-ivory);
+  }
+
+  /* Image plate: every image slot on the site. */
+  .plate {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-parchment);
+    isolation: isolate;
+  }
+  .plate-media {
+    transition: transform 1.4s var(--ease-craft);
+  }
+  .group:hover .plate-zoom .plate-media,
+  .group:focus-visible .plate-zoom .plate-media {
+    transform: scale(1.035);
+  }
+
+  /* Architectural drawings: true hairlines at any scale. */
+  .drawing * {
+    vector-effect: non-scaling-stroke;
+  }
+  .drawing .drawing-faint {
+    opacity: 0.45;
+  }
+
+  /* Chips for filters */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    border: 1px solid color-mix(in srgb, var(--color-charcoal) 18%, transparent);
+    color: var(--color-charcoal);
+    transition:
+      background-color 0.35s var(--ease-craft),
+      color 0.35s var(--ease-craft),
+      border-color 0.35s var(--ease-craft);
+    white-space: nowrap;
+  }
+  .chip:hover {
+    border-color: var(--color-charcoal);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"] {
+    background: var(--color-charcoal);
+    border-color: var(--color-charcoal);
+    color: var(--color-gallery);
+  }
+
+  /* Form fields */
+  .field-label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-stone-ink);
+    margin-bottom: 0.5rem;
+  }
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-charcoal) 28%, transparent);
+    font-size: 1rem;
+    color: var(--color-charcoal);
+    border-radius: 0;
+    transition: border-color 0.3s;
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--color-walnut);
+    box-shadow: 0 1px 0 0 var(--color-walnut);
+  }
+  .field:focus-visible {
+    outline: none;
+  }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2324201c'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.25rem center;
+    padding-right: 1.75rem;
+  }
+  textarea.field {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  /* Long-form article typography */
+  .prose-craft {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--color-charcoal);
+  }
+  .prose-craft h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.25rem);
+    line-height: 1.15;
+    margin: 3.5rem 0 1.25rem;
+  }
+  .prose-craft p + p {
+    margin-top: 1.25rem;
+  }
+  .prose-craft ul {
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, var(--color-charcoal) 14%, transparent);
+  }
+  .prose-craft li {
+    padding: 0.85rem 0 0.85rem 1.75rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-charcoal) 14%, transparent);
+    position: relative;
+  }
+  .prose-craft li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.55rem;
+    width: 0.9rem;
+    height: 1px;
+    background: var(--color-walnut);
+  }
+}
+
+/* ----------------------------------------------------------- header tone -- */
+/* Header text is light while it sits over a dark first section and has not scrolled. */
+.site-header {
+  --hdr-fg: var(--color-charcoal);
+  --hdr-bg: transparent;
+}
+body:has(#main > div > [data-tone="dark"]:first-child) .site-header:not([data-scrolled="true"]),
+.site-header[data-on-dark="true"] {
+  --hdr-fg: var(--color-ivory);
+}
+.site-header[data-scrolled="true"] {
+  --hdr-bg: color-mix(in srgb, var(--color-ivory) 92%, transparent);
+}
+.site-header[data-scrolled="true"][data-on-dark="true"] {
+  --hdr-bg: color-mix(in srgb, var(--color-ebony) 90%, transparent);
+}
+
+/* ------------------------------------------------------------ hero door -- */
+.threshold {
+  perspective: 1800px;
+  perspective-origin: 50% 45%;
+}
+.threshold-leaf {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.threshold-leaf[data-side="left"] {
+  transform-origin: 0% 50%;
+  animation: leaf-open-left 2.6s var(--ease-craft) 0.5s both;
+}
+.threshold-leaf[data-side="right"] {
+  transform-origin: 100% 50%;
+  animation: leaf-open-right 2.6s var(--ease-craft) 0.5s both;
+}
+@keyframes leaf-open-left {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(13deg);
+  }
+}
+@keyframes leaf-open-right {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-13deg);
+  }
+}
+.threshold-light {
+  animation: light-bloom 2.8s var(--ease-craft) 0.6s both;
+}
+@keyframes light-bloom {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Headline line reveal — pure CSS so the LCP text paints without waiting for JS. */
+.rise-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.rise-line > span {
+  display: block;
+  animation: rise 1.4s var(--ease-craft) both;
+  animation-delay: calc(var(--i, 0) * 0.12s + 0.15s);
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.fade-in {
+  animation: fade-in 1.2s var(--ease-craft) both;
+  animation-delay: var(--d, 0.6s);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Route entrance (app/template.tsx re-mounts per navigation) */
+.route-enter {
+  animation: route-enter 0.7s var(--ease-craft) both;
+}
+@keyframes route-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Scroll cue */
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: top;
+  animation: cue 2.4s var(--ease-drawer) infinite;
+}
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* -------------------------------------------------------- scroll reveals -- */
+/* Hidden initial states apply ONLY when JS motion is active (html.motion), so content is
+   never trapped invisible: no-JS, reduced-motion and failed-script visitors see everything. */
+html.motion [data-reveal] {
+  opacity: 0;
+}
+html.motion [data-reveal="mask"] {
+  opacity: 1;
+  clip-path: inset(100% 0 0 0);
+}
+
+/* Product grid entrance (dynamic lists use CSS, not ScrollTrigger) */
+.card-enter {
+  animation: fade-in 0.8s var(--ease-craft) both;
+  animation-delay: calc(var(--i, 0) * 0.06s);
+}
+
+/* ------------------------------------------------------- reduced motion -- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .scroll-cue::after {
+    animation: none;
+    transform: scaleY(1);
+  }
+}
+
+/* Hide scrollbars on horizontal rails while keeping them scrollable */
+.rail {
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}

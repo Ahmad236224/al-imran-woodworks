@@ -1,0 +1,31 @@
+/** Illustrative architectural elevations. These are generic studies, not depictions of specific Al-Imran products. */
+export const DRAWING_KINDS = [
+  "door-double-geometric",
+  "door-double-grooved",
+  "door-carved",
+  "door-panel",
+  "door-flush",
+  "door-outline",
+  "door-cnc",
+  "door-pivot",
+  "door-glass",
+  "door-frame",
+  "kitchen-run",
+  "kitchen-island",
+  "kitchen-tall",
+  "wardrobe-hinged",
+  "wardrobe-sliding",
+  "walk-in",
+  "bed",
+  "dressing-table",
+  "media-wall",
+  "shelving",
+  "dining-table",
+  "sideboard",
+  "partition",
+  "wall-cladding",
+  "staircase",
+  "ceiling",
+] as const;
+
+export type DrawingKind = (typeof DRAWING_KINDS)[number];

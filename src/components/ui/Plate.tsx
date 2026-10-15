@@ -1,0 +1,114 @@
+import Image from "next/image";
+import { Drawing } from "@/components/art/Drawing";
+import { resolveMedia, TEXTURES, type MediaRef, type TextureId } from "@/data/assets";
+import { labelPlaceholders } from "@/config/site";
+import { cn } from "@/lib/cn";
+
+const LIGHT_SURFACES: TextureId[] = ["oak-panel"];
+
+interface PlateProps {
+  media: MediaRef;
+  /** Tailwind aspect class, e.g. "aspect-[4/5]". Omit when the parent sizes the plate (use `fill`). */
+  aspect?: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+  /** Show the illustrative drawing over the surface while the photograph is pending. */
+  drawing?: boolean;
+  /** Drawing scale within the plate. */
+  drawingClassName?: string;
+  /** Hide the "photograph pending" label even when labelling is on (e.g. tiny thumbnails). */
+  hideLabel?: boolean;
+  /** Zoom the media on parent `.group` hover. */
+  zoom?: boolean;
+  /** Fill the parent (parent must be positioned). */
+  fill?: boolean;
+  /** data-reveal hook for the motion system. */
+  reveal?: "mask" | "fade" | "up";
+  parallax?: number;
+}
+
+/**
+ * Every image on the site goes through Plate.
+ * - original/stock media → optimised next/image.
+ * - placeholder → generated wood surface + illustrative drawing + discreet label.
+ * - generated → surface only, labelled as a generated material study.
+ */
+export function Plate({
+  media,
+  aspect,
+  sizes,
+  priority,
+  className,
+  drawing = true,
+  drawingClassName,
+  hideLabel,
+  zoom,
+  fill,
+  reveal,
+  parallax,
+}: PlateProps) {
+  const asset = resolveMedia(media);
+  const hasPhoto = (asset.status === "original" || asset.status === "stock") && asset.src;
+  const surface = TEXTURES[asset.surface];
+  const lightSurface = LIGHT_SURFACES.includes(asset.surface);
+  const showDrawing = !hasPhoto && drawing && asset.drawing;
+  const label =
+    asset.status === "placeholder"
+      ? "Illustration — photograph pending"
+      : asset.status === "generated"
+        ? "Generated material study"
+        : asset.status === "stock" && asset.representative
+          ? "Representative image"
+          : null;
+
+  return (
+    <figure
+      className={cn("plate", fill ? "absolute inset-0" : aspect, zoom && "plate-zoom", className)}
+      data-asset-status={asset.status}
+      data-reveal={reveal}
+      role={hasPhoto ? undefined : "img"}
+      aria-label={hasPhoto ? undefined : `${asset.alt}${asset.status === "placeholder" ? " (illustration; photograph pending)" : ""}`}
+    >
+      <div className="plate-media absolute inset-0">
+        <div className={cn("absolute inset-0", parallax ? "-top-[8%] -bottom-[8%]" : null)} data-parallax={parallax}>
+        {hasPhoto ? (
+          <Image src={asset.src!} alt={asset.alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        ) : (
+          <>
+            <Image src={surface.src} alt="" fill sizes={sizes} priority={priority} className="object-cover" aria-hidden="true" />
+            {/* raking light + vignette, so flat textures read as lit material */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background: lightSurface
+                  ? "radial-gradient(120% 90% at 18% 10%, rgba(255,250,240,.35), transparent 55%), linear-gradient(180deg, transparent 55%, rgba(60,40,25,.18))"
+                  : "radial-gradient(110% 85% at 15% 8%, rgba(255,226,180,.16), transparent 55%), linear-gradient(180deg, rgba(0,0,0,.05), rgba(10,6,4,.42))",
+              }}
+            />
+          </>
+        )}
+        </div>
+      </div>
+
+      {showDrawing && (
+        <div aria-hidden="true" className={cn("absolute inset-0 flex items-center justify-center p-[9%]", lightSurface ? "text-espresso/80" : "text-bronze-light/80")}>
+          <Drawing kind={asset.drawing!} className={cn("h-full w-full", drawingClassName)} />
+        </div>
+      )}
+
+      {label && labelPlaceholders && !hideLabel && (
+        <figcaption
+          className={cn(
+            "pointer-events-none absolute bottom-3 left-3 right-3 flex items-center gap-2 text-[0.625rem] font-semibold uppercase tracking-[0.2em]",
+            hasPhoto ? "right-auto bg-ebony/60 px-2.5 py-1.5 text-ivory/90 backdrop-blur-sm" : lightSurface ? "text-espresso/80" : "text-ivory/75",
+          )}
+        >
+          <span aria-hidden="true" className="inline-block h-px w-4 bg-current" />
+          {label}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
