@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Plate } from "@/components/ui/Plate";
+import { Rail } from "@/components/ui/Rail";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import { business } from "@/config/site";
@@ -53,12 +54,16 @@ export default function ProjectsPage() {
 
       <section aria-labelledby="projects-services" className="bg-bone-2 py-[var(--section-y-tight)]">
         <div className="shell">
-          <h2 id="projects-services" className="display-s">
-            What we make
-          </h2>
-          <ul className="rail -mx-[var(--gutter)] mt-8 flex snap-x snap-mandatory gap-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] overflow-x-auto px-[var(--gutter)] pb-2 [scroll-padding-inline:var(--gutter)]">
+          <Rail
+            label="Collections"
+            heading={
+              <h2 id="projects-services" className="display-s">
+                What we make
+              </h2>
+            }
+          >
             {categories.map((c) => (
-              <li key={c.slug} className="w-[58vw] max-w-[17rem] shrink-0 snap-start">
+              <div key={c.slug} data-rail-item className="w-[58vw] max-w-[17rem] shrink-0 snap-start">
                 <Link href={categoryHref(c.slug)} className="group block">
                   <Plate media={c.hero} aspect="aspect-[3/4]" sizes="(min-width: 768px) 17rem, 58vw" zoom hideLabel />
                   <div className="mt-3 flex items-baseline justify-between gap-3">
@@ -66,9 +71,9 @@ export default function ProjectsPage() {
                     <span className="index text-graphite">({c.index})</span>
                   </div>
                 </Link>
-              </li>
+              </div>
             ))}
-          </ul>
+          </Rail>
         </div>
       </section>
 

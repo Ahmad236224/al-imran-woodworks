@@ -5,7 +5,20 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /** Horizontal scroll-snap rail with accessible previous/next controls. Swipe on touch. */
-export function Rail({ children, label, className, tone = "light" }: { children: React.ReactNode; label: string; className?: string; tone?: "light" | "dark" }) {
+export function Rail({
+  children,
+  label,
+  className,
+  tone = "light",
+  heading,
+}: {
+  children: React.ReactNode;
+  label: string;
+  className?: string;
+  tone?: "light" | "dark";
+  /** Optional title shown on the same row as the previous/next buttons. */
+  heading?: React.ReactNode;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -37,13 +50,16 @@ export function Rail({ children, label, className, tone = "light" }: { children:
 
   return (
     <div className={className}>
-      <div className="mb-8 flex justify-end gap-2">
+      <div className={cn("mb-8 flex items-end gap-4", heading ? "justify-between" : "justify-end")}>
+        {heading}
+        <div className="flex shrink-0 gap-2">
         <button type="button" className={btn} onClick={() => step(-1)} disabled={edge.start} aria-label={`Previous — ${label}`}>
           <ArrowLeft className="size-4" strokeWidth={1.25} aria-hidden="true" />
         </button>
         <button type="button" className={btn} onClick={() => step(1)} disabled={edge.end} aria-label={`Next — ${label}`}>
           <ArrowRight className="size-4" strokeWidth={1.25} aria-hidden="true" />
         </button>
+        </div>
       </div>
       <div
         ref={track}

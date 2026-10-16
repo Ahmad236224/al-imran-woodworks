@@ -16,7 +16,7 @@ const CLOSE_DELAY = 200;
  * Site header.
  * - Transparent at the top of the page; light text over dark first sections (CSS :has, no flash).
  * - Gains a translucent surface once scrolled, matching the tone of the section beneath.
- * - Hides while scrolling down, returns on scroll up. Never hides while focused or a menu is open.
+ * - Always visible (sticky) while the page scrolls.
  * - Desktop "Services" opens a mega menu on hover (with a short close delay, so moving the pointer into the
  *   panel never flickers) and on click/keyboard. Escape closes it and returns focus to the trigger.
  */
@@ -28,7 +28,6 @@ export function Header({ services }: { services: MenuService[] }) {
   const hoverOpenedAt = useRef(0);
   const focusFirstOnOpen = useRef(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [onDark, setOnDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -79,20 +78,12 @@ export function Header({ services }: { services: MenuService[] }) {
   }, [servicesOpen]);
 
   useEffect(() => {
-    let lastY = window.scrollY;
     let raf = 0;
     // Dark sections are looked up once per page, not on every scroll frame.
     const darkSections = Array.from(document.querySelectorAll<HTMLElement>("[data-tone='dark']"));
     const update = () => {
       raf = 0;
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      const goingDown = y > lastY + 4;
-      const goingUp = y < lastY - 4;
-      const focusedInside = ref.current?.contains(document.activeElement) ?? false;
-      if (goingDown && y > 160 && !focusedInside) setHidden(true);
-      else if (goingUp || y < 160) setHidden(false);
-      lastY = y;
+      setScrolled(window.scrollY > 24);
       const probe = 36;
       const dark = darkSections.some((el) => {
         const r = el.getBoundingClientRect();
@@ -126,8 +117,7 @@ export function Header({ services }: { services: MenuService[] }) {
       <header
         ref={ref}
         className={cn(
-          "site-header fixed inset-x-0 top-0 z-50 text-[var(--hdr-fg)] transition-[transform,background-color,color] duration-500 ease-[var(--ease-craft)]",
-          hidden && !menuOpen && !servicesOpen && "-translate-y-full",
+          "site-header fixed inset-x-0 top-0 z-50 text-[var(--hdr-fg)] transition-[background-color,color] duration-500 ease-[var(--ease-craft)]",
         )}
         style={
           servicesOpen
@@ -137,7 +127,6 @@ export function Header({ services }: { services: MenuService[] }) {
         data-scrolled={scrolled}
         data-on-dark={!servicesOpen && (onDark || menuOpen)}
         data-panel={servicesOpen ? "open" : undefined}
-        onFocus={() => setHidden(false)}
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse" && servicesOpen) scheduleClose();
         }}
@@ -173,7 +162,12 @@ export function Header({ services }: { services: MenuService[] }) {
                   className={cn("eyebrow group inline-flex min-h-11 items-center gap-1.5", servicesActive && "[&>span]:!bg-[length:100%_1px]")}
                   onClick={() => {
                     // A click straight after hover-open keeps the panel open rather than toggling it shut.
-                    if (servicesOpen && Date.now() - hoverOpenedAt.current < 600) return;
+                    // (Checked against the hover timestamp, not render state, which may not have caught up yet.)
+                    if (Date.now() - hoverOpenedAt.current < 600) {
+                      cancelClose();
+                      setServicesOpen(true);
+                      return;
+                    }
                     cancelClose();
                     setServicesOpen((o) => !o);
                   }}
