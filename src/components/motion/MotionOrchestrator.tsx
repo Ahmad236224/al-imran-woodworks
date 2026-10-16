@@ -22,12 +22,21 @@ declare global {
 export function MotionOrchestrator() {
   const pathname = usePathname();
 
+  // After the first page has mounted, later route changes may play the entrance fade (see .route-enter).
+  useEffect(() => {
+    const id = requestAnimationFrame(() => document.documentElement.classList.add("navigated"));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   useEffect(() => {
     if (!motionAllowed()) return;
     let cancelled = false;
     let cleanup: (() => void) | undefined;
 
-    loadGsap().then(({ gsap, ScrollTrigger }) => {
+    // Load GSAP once the browser is idle after hydration, so it never competes with first render on slow phones.
+    // Content is visible regardless (reveal states apply only once motion is active).
+    const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 1500 }) : globalThis.setTimeout(cb, 200));
+    new Promise<void>((resolve) => idle(resolve)).then(loadGsap).then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return;
       window.__aiwMotion = true;
       const main = document.getElementById("main");
@@ -54,7 +63,10 @@ export function MotionOrchestrator() {
           }
         });
 
-        gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+        // Scrubbed parallax only where it is cheap and meaningful: wide screens with a fine pointer.
+        // On phones and touch devices it is skipped, keeping scrolling smooth on low-end hardware.
+        const parallax = window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
+        if (parallax) gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
           const amount = Number(el.dataset.parallax) || 0.1;
           gsap.fromTo(
             el,
@@ -74,13 +86,18 @@ export function MotionOrchestrator() {
       });
       observer.observe(main, { childList: true, subtree: true });
 
-      const refresh = () => ScrollTrigger.refresh();
-      document.fonts?.ready.then(refresh);
-      window.addEventListener("load", refresh, { once: true });
-      requestAnimationFrame(refresh);
+      // One re-measure once fonts and images have settled (each refresh forces a full-page layout).
+      let queued = 0;
+      const refresh = () => {
+        cancelAnimationFrame(queued);
+        queued = requestAnimationFrame(() => ScrollTrigger.refresh());
+      };
+      if (document.readyState === "complete") document.fonts?.ready.then(refresh);
+      else window.addEventListener("load", refresh, { once: true });
 
       cleanup = () => {
         observer.disconnect();
+        cancelAnimationFrame(queued);
         window.removeEventListener("load", refresh);
         ctx.revert();
       };

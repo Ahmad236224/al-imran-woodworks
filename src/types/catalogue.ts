@@ -1,4 +1,4 @@
-import type { MediaRef } from "@/data/assets";
+import type { Asset, MediaRef } from "@/data/assets";
 import type { DrawingKind } from "@/components/art/drawing-kinds";
 
 /**
@@ -78,7 +78,8 @@ export interface Product {
   styles: string[];
   shortDescription: string;
   description: string[];
-  gallery: MediaRef[];
+  /** Resolved assets (client components render these without the media registry). */
+  gallery: Asset[];
   /** null = not yet confirmed by the business. Rendered as "Confirmed at consultation". */
   material: string | null;
   finish: string | null;

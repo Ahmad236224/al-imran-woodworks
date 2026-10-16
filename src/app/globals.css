@@ -520,8 +520,9 @@ body:has(#main > div > [data-tone="dark"]:first-child) .site-header:not([data-sc
   }
 }
 
-/* Route entrance (app/template.tsx re-mounts per navigation) */
-.route-enter {
+/* Route entrance (app/template.tsx re-mounts per navigation). Only for client-side navigations: on the first
+   load the content must paint at once (an opacity-0 start hides it from LCP and delays it on slow phones). */
+html.navigated .route-enter {
   animation: route-enter 0.7s var(--ease-craft) both;
 }
 @keyframes route-enter {

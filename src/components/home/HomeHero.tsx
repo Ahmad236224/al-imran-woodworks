@@ -13,7 +13,7 @@ export function HomeHero({ landscape, portrait }: { landscape: AssetId; portrait
   const tall = resolveMedia(portrait);
   const common = { alt: wide.alt, sizes: "100vw", fill: true } as const;
   const { props: desktop } = getImageProps({ ...common, src: wide.src! });
-  const { props: mobile } = getImageProps({ ...common, src: tall.src!, fetchPriority: "high" });
+  const { props: mobile } = getImageProps({ ...common, src: tall.src!, fetchPriority: "high", loading: "eager" });
 
   return (
     <section data-tone="dark" aria-labelledby="hero-title" className="relative isolate h-[100svh] min-h-[34rem] overflow-hidden bg-ink text-bone">

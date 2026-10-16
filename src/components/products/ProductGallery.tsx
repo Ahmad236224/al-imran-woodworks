@@ -2,12 +2,12 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Plate } from "@/components/ui/Plate";
+import { PlateView } from "@/components/ui/PlateView";
 import { cn } from "@/lib/cn";
-import type { MediaRef } from "@/data/assets";
+import type { Asset } from "@/data/assets";
 
 interface Props {
-  images: MediaRef[];
+  images: Asset[];
   title: string;
 }
 
@@ -65,7 +65,7 @@ export function ProductGallery({ images, title }: Props) {
             aria-hidden={i !== index}
             className={cn("absolute inset-0 transition-[opacity,transform] duration-[1100ms] ease-craft", i === index ? "opacity-100" : "scale-[1.015] opacity-0")}
           >
-            <Plate media={m} fill sizes="(min-width: 1024px) 56vw, 100vw" priority={i === 0} />
+            <PlateView asset={m} fill sizes="(min-width: 1024px) 56vw, 100vw" priority={i === 0} />
           </div>
         ))}
 
@@ -106,7 +106,7 @@ export function ProductGallery({ images, title }: Props) {
                 i === index ? "opacity-100" : "opacity-55 hover:opacity-90",
               )}
             >
-              <Plate media={m} aspect="aspect-[4/5]" sizes="80px" hideLabel drawingClassName="opacity-80" />
+              <PlateView asset={m} aspect="aspect-[4/5]" sizes="80px" hideLabel drawingClassName="opacity-80" />
               <span aria-hidden="true" className={cn("absolute -bottom-2 left-0 h-px bg-charcoal transition-all duration-700 ease-craft", i === index ? "w-full" : "w-0")} />
             </button>
           ))}

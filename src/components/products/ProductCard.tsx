@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Plate } from "@/components/ui/Plate";
-import { productHref } from "@/lib/catalogue";
+import { PlateView } from "@/components/ui/PlateView";
 import { cn } from "@/lib/cn";
 import type { Product } from "@/types/catalogue";
 
@@ -35,8 +34,8 @@ export function ProductCard({
   const media = product.gallery[0];
   return (
     <article className={cn("group relative", className)} style={style}>
-      <Link href={productHref(product.slug)} className="block outline-offset-4" aria-label={product.modelNumber ? `${product.name}, model ${product.modelNumber}` : product.name}>
-        {media && <Plate media={media} aspect={aspect} sizes={sizes} zoom drawingClassName="opacity-90" />}
+      <Link href={`/products/${product.slug}`} className="block outline-offset-4" aria-label={product.modelNumber ? `${product.name}, model ${product.modelNumber}` : product.name}>
+        {media && <PlateView asset={media} aspect={aspect} sizes={sizes} zoom drawingClassName="opacity-90" />}
         <div className="mt-3 flex items-start justify-between gap-4">
           <Heading className="min-w-0">
             {product.modelNumber ? (

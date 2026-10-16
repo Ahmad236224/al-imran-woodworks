@@ -12,3 +12,4 @@ next-env.d.ts
 .env.*.local
 .DS_Store
 .next-wa/
+.next-qa/

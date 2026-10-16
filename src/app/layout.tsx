@@ -9,6 +9,15 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { business, seoDefaults, siteUrl } from "@/config/site";
 import { motionBootScript } from "@/lib/gsap";
 import { organizationSchema } from "@/lib/seo";
+import { serviceHref, servicesNav } from "@/config/navigation";
+import { getCategory } from "@/lib/catalogue";
+import { resolveMedia } from "@/data/assets";
+
+/** Services menu data, resolved here (server) so the header's client bundle stays free of catalogue data. */
+const menuServices = servicesNav.map((s, i) => {
+  const c = getCategory(s.slug);
+  return { slug: s.slug, label: s.label, index: String(i + 1).padStart(2, "0"), href: serviceHref(s.slug), intro: c?.intro ?? "", image: c ? resolveMedia(c.hero) : null };
+});
 
 const sans = Geist({
   subsets: ["latin"],
@@ -49,7 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <EnquiryProvider>
-          <Header />
+          <Header services={menuServices} />
           <main id="main" tabIndex={-1} className="outline-none">
             {children}
           </main>

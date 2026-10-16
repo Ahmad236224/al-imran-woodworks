@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { Plate } from "@/components/ui/Plate";
-import { doorTypeHref, doorTypesNav, serviceHref, servicesNav } from "@/config/navigation";
-import { getCategory } from "@/lib/catalogue";
+import { PlateView } from "@/components/ui/PlateView";
+import { doorTypeHref, doorTypesNav, type MenuService } from "@/config/navigation";
 import { cn } from "@/lib/cn";
 
 interface Props {
+  services: MenuService[];
   open: boolean;
   /** Service whose preview is shown; "doors" also reveals the door-type submenu. */
   active: string;
@@ -18,17 +18,12 @@ interface Props {
   onPointerEnter: () => void;
 }
 
-const services = servicesNav.map((s, i) => {
-  const c = getCategory(s.slug);
-  return { ...s, index: String(i + 1).padStart(2, "0"), href: serviceHref(s.slug), hero: c?.hero, intro: c?.intro ?? "" };
-});
-
 /**
  * Desktop Services mega menu (≥ 1024px). A disclosure panel of plain links — not an ARIA "menu" — so
  * Tab / Shift+Tab move through it naturally. The Doors submenu sits in the DOM directly after "Doors",
  * so keyboard order matches reading order; it is displayed while Doors is hovered or focused.
  */
-export function ServicesMenu({ open, active, onActivate, onNavigate, onPointerEnter }: Props) {
+export function ServicesMenu({ services, open, active, onActivate, onNavigate, onPointerEnter }: Props) {
   const current = services.find((s) => s.slug === active) ?? services[0]!;
   const doorsActive = active === "doors";
   // Hover intent: while the Doors submenu is showing, brushing another row on the way to it doesn't swap it away.
@@ -125,9 +120,9 @@ export function ServicesMenu({ open, active, onActivate, onNavigate, onPointerEn
         </div>
 
         <div className="col-span-3 col-start-10">
-          {open && current.hero && (
+          {open && current.image && (
             <Link href={current.href} onClick={onNavigate} className="group block" tabIndex={-1} aria-hidden="true">
-              <Plate key={current.slug} media={current.hero} aspect="aspect-[4/5]" sizes="22vw" zoom hideLabel className="menu-preview" />
+              <PlateView key={current.slug} asset={current.image} aspect="aspect-[4/5]" sizes="22vw" zoom hideLabel className="menu-preview" />
               <span className="index mt-2 block text-graphite">
                 ({current.index}) {current.label}
               </span>

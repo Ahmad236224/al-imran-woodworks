@@ -16,17 +16,9 @@ import { STOCK_PHOTOS, type StockPhotoId } from "@/data/stock-photos";
  * The full list is mirrored in docs/ASSET-MANIFEST.md.
  */
 
-export const TEXTURES = {
-  "walnut-leaf": { src: "/textures/walnut-leaf.webp", width: 900, height: 1800 },
-  "walnut-wide": { src: "/textures/walnut-wide.webp", width: 2000, height: 1200 },
-  "ebony-wide": { src: "/textures/ebony-wide.webp", width: 2000, height: 1200 },
-  "teak-panel": { src: "/textures/teak-panel.webp", width: 1200, height: 1500 },
-  "oak-panel": { src: "/textures/oak-panel.webp", width: 1200, height: 1500 },
-  "walnut-panel": { src: "/textures/walnut-panel.webp", width: 1200, height: 1500 },
-  "ebony-panel": { src: "/textures/ebony-panel.webp", width: 1200, height: 1500 },
-} as const;
+import { TEXTURES, type TextureId } from "@/data/textures";
 
-export type TextureId = keyof typeof TEXTURES;
+export { TEXTURES, type TextureId };
 
 export type AssetStatus = "original" | "stock" | "generated" | "placeholder";
 

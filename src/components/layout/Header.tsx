@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Wordmark } from "@/components/ui/Wordmark";
-import { primaryNav, projectsNav, contactNav } from "@/config/navigation";
+import { primaryNav, projectsNav, contactNav, type MenuService } from "@/config/navigation";
 import { MobileMenu } from "./MobileMenu";
 import { ServicesMenu } from "./ServicesMenu";
 import { cn } from "@/lib/cn";
@@ -20,7 +20,7 @@ const CLOSE_DELAY = 200;
  * - Desktop "Services" opens a mega menu on hover (with a short close delay, so moving the pointer into the
  *   panel never flickers) and on click/keyboard. Escape closes it and returns focus to the trigger.
  */
-export function Header() {
+export function Header({ services }: { services: MenuService[] }) {
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -81,6 +81,8 @@ export function Header() {
   useEffect(() => {
     let lastY = window.scrollY;
     let raf = 0;
+    // Dark sections are looked up once per page, not on every scroll frame.
+    const darkSections = Array.from(document.querySelectorAll<HTMLElement>("[data-tone='dark']"));
     const update = () => {
       raf = 0;
       const y = window.scrollY;
@@ -92,7 +94,7 @@ export function Header() {
       else if (goingUp || y < 160) setHidden(false);
       lastY = y;
       const probe = 36;
-      const dark = Array.from(document.querySelectorAll<HTMLElement>("[data-tone='dark']")).some((el) => {
+      const dark = darkSections.some((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= probe && r.bottom >= probe;
       });
@@ -189,7 +191,7 @@ export function Header() {
                   <ChevronDown className={cn("size-3.5 transition-transform duration-300", servicesOpen && "rotate-180")} strokeWidth={1.5} aria-hidden="true" />
                 </button>
                 {/* Directly after its trigger in the DOM, so Tab moves from "Services" into the panel. Positioned against the header. */}
-                <ServicesMenu open={servicesOpen} active={activeService} onActivate={setActiveService} onNavigate={closeServices} onPointerEnter={cancelClose} />
+                <ServicesMenu services={services} open={servicesOpen} active={activeService} onActivate={setActiveService} onNavigate={closeServices} onPointerEnter={cancelClose} />
               </li>
               <li onPointerEnter={leaveServices}>
                 <Link href={projectsNav.href} aria-current={isActive(projectsNav.href) ? "page" : undefined} className={linkClass(projectsNav.href)}>

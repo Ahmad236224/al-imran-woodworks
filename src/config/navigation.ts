@@ -35,6 +35,16 @@ export const doorTypesNav = [
 ] as const;
 
 export const serviceHref = (slug: string) => `/collections/${slug}`;
+
+/** Services menu entry, resolved on the server so the client bundle carries no catalogue data. */
+export interface MenuService {
+  slug: string;
+  label: string;
+  index: string;
+  href: string;
+  intro: string;
+  image: import("@/data/assets").Asset | null;
+}
 export const doorTypeHref = (sub: string) => `/collections/doors?sub=${sub}#catalogue`;
 
 /** Secondary editorial pages, linked from the footer only. */
