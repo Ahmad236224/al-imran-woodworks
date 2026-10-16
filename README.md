@@ -30,7 +30,8 @@ npx playwright test      # E2E: navigation + link crawl, catalogue filters, What
 REVIEW_SHOTS=1 npx playwright test responsive   # also saves full-page review screenshots
 ```
 
-Playwright starts two dev servers: `:3100` (no WhatsApp number) and `:3200` (fictional test number `+1 555-555-0100`).
+Playwright builds and starts two production servers: `:3100` (no WhatsApp number) and `:3200` (fictional test number
+`+1 555-555-0100`). Set `E2E_DEV=1` to test against `next dev` instead (slower and prone to navigation timeouts).
 No test opens wa.me or sends a message.
 
 ## Where things live
