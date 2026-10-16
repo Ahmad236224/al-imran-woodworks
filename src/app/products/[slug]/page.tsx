@@ -3,19 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SectionLabel } from "@/components/ui/SectionLabel";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import type { EnquiryRequest } from "@/components/enquiry/EnquiryProvider";
-import { AccentHeadline } from "@/components/collections/AccentHeadline";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGallery } from "@/components/products/ProductGallery";
 import { StickyEnquiryBar } from "@/components/products/StickyEnquiryBar";
-import { categoryHref, getCategory, getProduct, getProducts, getRelatedProducts, getSubcategory, productHref, productTitle } from "@/lib/catalogue";
+import { categoryHref, getCategory, getProduct, getProducts, getRelatedProducts, getStyles, getSubcategory, productHref, productTitle } from "@/lib/catalogue";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { business } from "@/config/site";
 import { resolveMedia } from "@/data/assets";
-import type { DimensionStatus, Product } from "@/types/catalogue";
+import type { Category, DimensionStatus, Product } from "@/types/catalogue";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -42,14 +40,6 @@ const DIMENSIONS: Record<DimensionStatus, string> = {
   "to-be-confirmed": CONFIRMED_LATER,
 };
 
-const STEPS = [
-  { title: "Consultation", text: "Share photographs, measurements or drawings on WhatsApp, and tell us how the space is used." },
-  { title: "Design discussion", text: "We talk through proportion, pattern and detail, and agree what the piece needs to do." },
-  { title: "Material selection", text: "Choose the material, finish and hardware with reference samples and photographs." },
-  { title: "Quotation", text: "A written quotation for the agreed design, based on the confirmed sizes and specification." },
-  { title: "Production", text: "Once approved, the piece is made to order in our workshop." },
-];
-
 function productSchema(product: Product, categoryName: string) {
   const images = product.gallery
     .map(resolveMedia)
@@ -68,15 +58,26 @@ function productSchema(product: Product, categoryName: string) {
   };
 }
 
-function ListBlock({ title, items }: { title: string; items: string[] }) {
+/** Facets a product carries, as label/value pairs (shown in the spec list and sent in the WhatsApp message). */
+function attributesOf(product: Product, category: Category) {
+  const sub = getSubcategory(category, product.subcategory);
+  const styles = getStyles(category, product.styles);
+  return [
+    ...(sub ? [{ label: category.rangeLabel, value: sub.name, href: `${categoryHref(category.slug)}?sub=${sub.slug}#catalogue` }] : []),
+    ...(styles.length
+      ? [{ label: category.stylesLabel ?? "Style", value: styles.map((s) => s.name).join(", "), href: `${categoryHref(category.slug)}?style=${styles[0]!.slug}#catalogue` }]
+      : []),
+  ];
+}
+
+function List({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <div>
-      <h3 className="eyebrow text-walnut">{title}</h3>
-      <ul className="mt-5 border-t border-charcoal/15">
+      <h3 className="index text-oxblood">({title})</h3>
+      <ul className="mt-3 border-t border-ink/15">
         {items.map((item) => (
-          <li key={item} className="flex gap-4 border-b border-charcoal/15 py-3.5 text-[0.9375rem] leading-relaxed">
-            <span aria-hidden="true" className="mt-[0.8em] inline-block h-px w-3 shrink-0 bg-walnut" />
+          <li key={item} className="border-b border-ink/15 py-2.5 text-[0.9375rem]">
             {item}
           </li>
         ))}
@@ -92,105 +93,86 @@ export default async function ProductPage({ params }: Params) {
   const category = getCategory(product.category);
   if (!category) notFound();
 
-  const sub = getSubcategory(category, product.subcategory);
   const related = getRelatedProducts(product, 3);
   const title = productTitle(product);
   const path = productHref(product.slug);
   const isModel = Boolean(product.modelNumber);
+  const attributes = attributesOf(product, category);
 
   const request: EnquiryRequest = {
     context: "product",
     productName: product.name,
     modelNumber: product.modelNumber ?? undefined,
+    categoryName: category.name,
+    attributes: attributes.map(({ label, value }) => ({ label, value })),
     path,
     finishOptions: product.enquiry.finishes,
     sizeOptions: product.enquiry.sizes,
     askQuantity: product.enquiry.askQuantity,
   };
 
-  const details: { term: string; value: string; note?: string; pending?: boolean }[] = [
-    { term: "Range", value: product.kind === "model" ? "Catalogue model" : "Made to order" },
+  const specs: { term: string; value: string; href?: string; pending?: boolean }[] = [
+    { term: "Collection", value: category.name, href: categoryHref(category.slug) },
+    ...attributes.map((a) => ({ term: a.label, value: a.value, href: a.href })),
+    ...(isModel ? [{ term: "Model", value: product.modelNumber! }] : []),
     { term: "Material", value: product.material ?? CONFIRMED_LATER, pending: !product.material },
-    { term: "Finish", value: product.finish ?? CONFIRMED_LATER, pending: !product.finish },
-    {
-      term: "Dimensions",
-      value: DIMENSIONS[product.dimensions.status],
-      note: product.dimensions.note,
-      pending: product.dimensions.status === "to-be-confirmed",
-    },
+    { term: "Size", value: DIMENSIONS[product.dimensions.status], pending: product.dimensions.status === "to-be-confirmed" },
   ];
-  if (product.leadTime) details.push({ term: "Lead time", value: product.leadTime });
-  if (product.warranty) details.push({ term: "Warranty", value: product.warranty });
+  if (product.leadTime) specs.push({ term: "Lead time", value: product.leadTime });
+  if (product.warranty) specs.push({ term: "Warranty", value: product.warranty });
 
   return (
     <>
       {/* Showroom ---------------------------------------------------------------- */}
-      <section aria-labelledby="product-title" className="bg-ivory pb-[var(--section-y-tight)] pt-[calc(var(--header-h)+clamp(1.5rem,1rem+2vw,3rem))]">
+      <section aria-labelledby="product-title" className="pb-[var(--section-y-tight)] pt-[calc(var(--header-h)+1rem)]">
         <div className="shell">
           <Breadcrumbs
             items={[
               { label: "Collections", href: "/collections" },
-              { label: category.navLabel, href: categoryHref(category.slug) },
+              { label: category.name, href: categoryHref(category.slug) },
               { label: title, href: path },
             ]}
           />
-          <div className="grid-editorial mt-8 gap-y-12 md:mt-12">
+          <div className="grid-editorial mt-6 gap-y-10">
             <div className="col-span-4 md:col-span-7">
               <ProductGallery images={product.gallery} title={title} />
             </div>
 
             <div className="col-span-4 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
-              <div className="md:sticky md:top-[calc(var(--header-h)+1.5rem)]">
-                <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-walnut">
-                  <Link href={categoryHref(category.slug)} className="link-reveal">
-                    <span className="numeral mr-2 text-[0.8rem] tracking-normal">{category.letter}</span>
-                    {category.navLabel}
-                  </Link>
-                  {sub && (
-                    <>
-                      <span aria-hidden="true" className="inline-block h-px w-5 bg-current opacity-50" />
-                      <Link href={`${categoryHref(category.slug)}?sub=${sub.slug}#catalogue`} className="link-reveal">
-                        {sub.name}
-                      </Link>
-                    </>
-                  )}
+              <div className="md:sticky md:top-[calc(var(--header-h)+1rem)]">
+                <p className="index text-oxblood">
+                  ({category.index}) {category.name}
                 </p>
-
-                <h1 id="product-title" className="mt-6">
+                <h1 id="product-title" className="mt-4">
                   {isModel ? (
                     <>
-                      <span className="title block text-stone-ink">{product.name}</span>
-                      <span className="mt-4 block">
-                        <span className="eyebrow block text-stone-ink">Model</span>
-                        <span className="numeral display-xl mt-2 block">{product.modelNumber}</span>
-                      </span>
+                      <span className="title block text-graphite">{product.name}</span>
+                      <span className="mt-2 block font-mono text-[clamp(3rem,1.5rem+5vw,5.5rem)] font-medium leading-none tracking-[-0.06em]">{product.modelNumber}</span>
                     </>
                   ) : (
-                    <AccentHeadline text={product.name} className="display-l block" />
+                    <span className="display-m block uppercase">{product.name}</span>
                   )}
                 </h1>
 
-                <p className="lead mt-7 text-charcoal">{product.shortDescription}</p>
+                <p className="mt-5 text-[1.0625rem] leading-relaxed">{product.shortDescription}</p>
 
-                <div id="primary-enquiry" className="mt-9 flex flex-col gap-3">
+                <div id="primary-enquiry" className="mt-7 flex flex-col gap-2">
                   <EnquiryButton request={request} className="w-full" />
-                  <EnquiryButton
-                    request={{ ...request }}
-                    variant="outline"
-                    icon="arrow"
-                    label="Discuss customisation"
-                    className="w-full"
-                  />
+                  <p className="meta text-graphite">The message names this {isModel ? "model" : "design"}. Nothing is sent until you choose.</p>
                 </div>
-                <p className="meta mt-4 text-stone-ink">Opens a message with this {isModel ? "model" : "design"} already referenced. Nothing is sent until you choose.</p>
 
-                <dl className="mt-10 border-t border-charcoal/20">
-                  {details.map((d) => (
-                    <div key={d.term} className="grid grid-cols-[7rem_1fr] gap-x-4 border-b border-charcoal/15 py-4">
-                      <dt className="eyebrow pt-[0.2rem] text-stone-ink">{d.term}</dt>
-                      <dd className="text-[0.9375rem] leading-relaxed">
-                        <span className={d.pending ? "font-serif text-[1.1rem] italic text-walnut" : "text-charcoal"}>{d.value}</span>
-                        {d.note && <span className="meta mt-1.5 block text-stone-ink">{d.note}</span>}
+                <dl className="mt-8 border-t border-ink/15">
+                  {specs.map((d) => (
+                    <div key={d.term} className="grid grid-cols-[6.5rem_1fr] gap-x-4 border-b border-ink/15 py-3">
+                      <dt className="index pt-[0.2rem] uppercase text-graphite">{d.term}</dt>
+                      <dd className="text-[0.9375rem]">
+                        {d.href ? (
+                          <Link href={d.href} className="link-reveal">
+                            {d.value}
+                          </Link>
+                        ) : (
+                          <span className={d.pending ? "text-graphite" : undefined}>{d.value}</span>
+                        )}
                       </dd>
                     </div>
                   ))}
@@ -201,95 +183,62 @@ export default async function ProductPage({ params }: Params) {
         </div>
       </section>
 
-      {/* About the design ---------------------------------------------------------- */}
-      <section aria-labelledby="about-title" className="section bg-gallery">
-        <div className="shell grid-editorial gap-y-14">
-          <div className="col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-2">
-            <SectionLabel index="01" className="text-walnut">
-              About this design
-            </SectionLabel>
-            <h2 id="about-title" className="display-m mt-5">
-              {isModel ? (
-                <>
-                  Model <span className="numeral">{product.modelNumber}</span>, <em className="italic text-walnut">in brief.</em>
-                </>
-              ) : (
-                <>
-                  Shaped around <em className="italic text-walnut">the space.</em>
-                </>
-              )}
+      {/* Details --------------------------------------------------------------------- */}
+      <section aria-labelledby="details-title" className="bg-bone-2 py-[var(--section-y-tight)]">
+        <div className="shell grid-editorial gap-y-10">
+          <div className="col-span-4 md:col-span-5">
+            <h2 id="details-title" className="display-s">
+              {isModel ? `About ${product.modelNumber}` : "About this design"}
             </h2>
-            <div className="prose-craft mt-8" data-reveal="up">
+            <div className="mt-5 space-y-4 text-[1rem] leading-relaxed text-ink/85">
               {product.description.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
           </div>
-          <div className="col-span-4 space-y-12 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-8 md:pt-16">
-            <ListBlock title="Features" items={product.features} />
-            <ListBlock title="Customisation options" items={product.customisation} />
-            <ListBlock title="Variations" items={product.variations} />
-          </div>
-        </div>
-      </section>
-
-      {/* How commissioning works ---------------------------------------------------- */}
-      <section data-tone="dark" data-sticky-hide aria-labelledby="process-title" className="on-dark section bg-ebony text-ivory">
-        <div className="shell">
-          <div className="grid-editorial gap-y-8">
-            <div className="col-span-4 md:col-span-7">
-              <SectionLabel index="02" className="text-bronze-light">
-                How commissioning works
-              </SectionLabel>
-              <h2 id="process-title" className="display-m mt-5">
-                Five quiet steps, <em className="italic text-bronze-light">from first message to workshop.</em>
-              </h2>
-            </div>
-          </div>
-          <ol className="mt-[clamp(3rem,2rem+3vw,5rem)] grid grid-cols-1 border-t border-ivory/15 sm:grid-cols-2 lg:grid-cols-5">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="border-b border-ivory/15 py-8 sm:pr-8 lg:border-b-0 lg:border-r lg:px-6 lg:py-10 lg:first:pl-0 lg:last:border-r-0" data-reveal="up" data-reveal-delay={String(i * 0.08)}>
-                <span className="numeral text-[2.5rem] leading-none text-bronze-light">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="title mt-6">{s.title}</h3>
-                <p className="mt-3 text-[0.9375rem] leading-relaxed text-mist">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <p className="max-w-xl text-[0.9375rem] leading-relaxed text-mist">Start with the first step whenever you are ready. A photograph of the space is often enough.</p>
-            <EnquiryButton request={request} variant="light" label={isModel ? `Enquire about ${product.modelNumber}` : "Begin a consultation"} />
+          <div className="col-span-4 grid gap-10 sm:grid-cols-2 md:col-span-6 md:col-start-7">
+            <List title="Features" items={product.features} />
+            <List title="Made to your brief" items={product.customisation} />
           </div>
         </div>
       </section>
 
       {/* Related designs -------------------------------------------------------------- */}
       {related.length > 0 && (
-        <section aria-labelledby="related-title" className="section bg-ivory">
+        <section aria-labelledby="related-title" className="section-tight">
           <div className="shell">
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <SectionLabel index="03" className="text-walnut">
-                  Related designs
-                </SectionLabel>
-                <h2 id="related-title" className="display-m mt-5">
-                  You may also <em className="italic text-walnut">consider.</em>
-                </h2>
-              </div>
-              <Link href={categoryHref(category.slug)} className="eyebrow link-line inline-flex min-h-11 items-center gap-2">
-                All {category.navLabel.toLowerCase()}
-                <ArrowRight className="size-3.5" strokeWidth={1.25} aria-hidden="true" />
+              <h2 id="related-title" className="display-s">
+                Related designs
+              </h2>
+              <Link href={categoryHref(category.slug)} className="eyebrow group inline-flex min-h-11 items-center gap-2">
+                <span className="link-reveal">All {category.name.toLowerCase()}</span>
+                <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" strokeWidth={1.25} aria-hidden="true" />
               </Link>
             </div>
-            <ul className="mt-12 grid grid-cols-1 gap-x-[clamp(1rem,0.6rem+1.6vw,2rem)] gap-y-14 xs:grid-cols-2 lg:grid-cols-3 lg:[&>*:nth-child(2)]:mt-16">
-              {related.map((p) => (
-                <li key={p.slug} data-reveal="up">
-                  <ProductCard product={p} subcategoryName={category.subcategories.find((s) => s.slug === p.subcategory)?.name ?? getCategory(p.category)?.navLabel} />
-                </li>
-              ))}
+            <ul className="mt-8 grid grid-cols-2 gap-x-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] gap-y-10 lg:grid-cols-3">
+              {related.map((p, i) => {
+                const c = getCategory(p.category);
+                const facet = c ? attributesOf(p, c).map((a) => a.value).join(" · ") : undefined;
+                return (
+                  <li key={p.slug} className={i === 2 ? "max-lg:hidden" : undefined}>
+                    <ProductCard product={p} facetLabel={facet || c?.name} />
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>
       )}
+
+      <section data-tone="dark" data-sticky-hide aria-labelledby="product-cta" className="on-dark bg-oxblood py-[var(--section-y-tight)] text-bone">
+        <div className="shell flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <h2 id="product-cta" className="display-l max-w-3xl">
+            {isModel ? `Ask about ${product.modelNumber}.` : "Made to your room."}
+          </h2>
+          <EnquiryButton request={request} variant="light" label="Enquire on WhatsApp" />
+        </div>
+      </section>
 
       <StickyEnquiryBar anchorId="primary-enquiry" title={title} modelNumber={product.modelNumber} request={request} />
       <JsonLd data={productSchema(product, category.name)} />

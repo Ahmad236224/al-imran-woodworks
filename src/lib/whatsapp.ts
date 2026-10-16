@@ -32,8 +32,10 @@ export interface EnquiryDetails {
   productName?: string;
   /** e.g. "DM-721" — preserved exactly. */
   modelNumber?: string | null;
-  /** e.g. "Doors & Architectural Entrances" */
+  /** e.g. "Doors" */
   categoryName?: string;
+  /** Catalogue facets of the product, e.g. [{ label: "Type", value: "MDF" }]. */
+  attributes?: { label: string; value: string }[];
   /** e.g. "Sample project — Entrance hall" */
   projectTitle?: string;
   finish?: string;
@@ -85,6 +87,8 @@ export function buildEnquiryMessage(d: EnquiryDetails): string {
   }
 
   const details: string[] = [];
+  if (d.context === "product" && clean(d.categoryName)) details.push(`Category: ${clean(d.categoryName)}`);
+  for (const a of d.attributes ?? []) if (clean(a.label) && clean(a.value)) details.push(`${clean(a.label)}: ${clean(a.value)}`);
   if (d.context !== "product" && label) details.push(`Design of interest: ${label}`);
   if (clean(d.finish)) details.push(`Preferred finish: ${clean(d.finish)}`);
   if (clean(d.dimensions)) details.push(`Dimensions: ${clean(d.dimensions)}`);

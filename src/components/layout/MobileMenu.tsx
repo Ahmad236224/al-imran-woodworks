@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { primaryNav, contactNav } from "@/config/navigation";
 import { business } from "@/config/site";
+import { getCategories, categoryHref } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 
 /**
@@ -40,6 +41,7 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
   }, [open, onClose]);
 
   const items = [...primaryNav, contactNav];
+  const categories = getCategories();
 
   return (
     <div
@@ -48,7 +50,7 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ebony text-ivory transition-[opacity,visibility] duration-500 lg:hidden",
+        "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ink text-bone transition-[opacity,visibility] duration-500 lg:hidden",
         open ? "visible opacity-100" : "invisible opacity-0",
       )}
     >
@@ -63,20 +65,33 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
               <Link
                 href={item.href}
                 aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
-                className="group flex items-baseline gap-4 border-b border-ivory/10 py-3"
+                className="group flex items-baseline justify-between gap-4 py-1.5"
                 onClick={onClose}
               >
-                <span className="numeral w-6 text-sm text-mist">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-serif text-[2.1rem] leading-tight transition-colors group-hover:text-bronze-light group-aria-[current=page]:text-bronze-light">
+                <span className="text-[clamp(2.4rem,11vw,3.5rem)] font-semibold uppercase leading-[0.95] tracking-[-0.05em] transition-colors group-hover:text-blush group-aria-[current=page]:text-blush">
                   {item.label}
                 </span>
+                <span className="index text-ash">({String(i + 1).padStart(2, "0")})</span>
               </Link>
             </li>
           ))}
         </ol>
 
-        <div className="mt-auto grid gap-6 pt-12">
-          <p className="eyebrow text-mist">Follow the workshop</p>
+        <div className="mt-10 border-t border-bone/15 pt-6">
+          <p className="eyebrow text-ash">Collections</p>
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={categoryHref(c.slug)} onClick={onClose} className="flex min-h-11 items-center text-[0.9375rem]">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-auto grid gap-4 pt-10">
+          <p className="eyebrow text-ash">Follow the workshop</p>
           <ul className="flex flex-wrap gap-x-8 gap-y-3">
             {[business.social.instagram, business.social.facebook].map((s) => (
               <li key={s.url}>

@@ -33,6 +33,9 @@ export const business = {
     verifiedBy: "Facebook page title (public profile)",
   },
 
+  /** Source: client brief. */
+  ceo: "M. Imran Chughtai" as string | null,
+
   /** Not provided. */
   foundingYear: null as number | null,
   email: null as string | null,
@@ -60,14 +63,17 @@ export const business = {
    * Product families named in the business's public Instagram bio:
    * "doors (MDF, CNC, fiber, solid and semi-solid, PVC), furniture, tables, kitchen work".
    */
+  /** The nine service categories, per the client brief. */
+  serviceCategories: ["Doors", "Kitchen Cabinets", "Wardrobes", "Beds", "Sofas", "Dewan", "Study Tables", "Tables", "LCD Cabinets"],
+
   publicProfileOfferings: ["MDF doors", "CNC doors", "Fiber doors", "Solid wood doors", "Semi-solid doors", "PVC doors", "Furniture", "Tables", "Kitchen work"],
 } as const;
 
 export const seoDefaults = {
   titleTemplate: "%s — Al-Imran Wood Works",
-  defaultTitle: "Al-Imran Wood Works — Architectural Doors, Kitchens & Bespoke Woodwork",
+  defaultTitle: "Al-Imran Wood Works — The Art of Wood",
   description:
-    "Al-Imran Wood Works designs and makes wooden entrance doors, fiber and MDF doors, kitchens, wardrobes and bespoke interior woodwork. Discuss your project on WhatsApp.",
+    "Al-Imran Wood Works, Lahore: wooden doors, kitchen cabinets, wardrobes, beds, sofas, dewan, study tables, tables and LCD cabinets. Enquire on WhatsApp.",
 };
 
 /** Placeholders are labelled publicly unless explicitly switched off. */

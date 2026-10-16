@@ -77,7 +77,7 @@ export function Header() {
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-center gap-8 xl:gap-10">
+            <ul className="flex items-center gap-9">
               {primaryNav.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -93,9 +93,10 @@ export function Header() {
                 <Link
                   href={contactNav.href}
                   aria-current={isActive(contactNav.href) ? "page" : undefined}
-                  className="eyebrow inline-flex min-h-11 items-center border border-current/40 px-5 transition-colors duration-500 hover:border-current"
+                  className="eyebrow group inline-flex min-h-11 items-center gap-2.5"
                 >
-                  {contactNav.label}
+                  <span aria-hidden="true" className="size-1.5 bg-oxblood transition-transform duration-500 group-hover:scale-150 [.site-header[data-on-dark=true]_&]:bg-blush" />
+                  <span className="link-reveal py-2">Enquire</span>
                 </Link>
               </li>
             </ul>

@@ -15,10 +15,20 @@ Needed most urgently:
 - Catalogue photographs of fiber doors **DM-713, DM-721, DM-773, DM-776** (product pages currently show a labelled outline).
 - Any approved photographs of real Al-Imran doors, kitchens, wardrobes, bedroom/living furniture and interior woodwork.
 - Approved logo files (SVG preferred). The site uses an interim typographic wordmark.
+- **Traditional carved wooden sofa sets** — the highest-priority gap. No second authentic, licensable photograph of a
+  Pakistani carved sofa set could be found; the `sofa-traditional-2` slot is a labelled placeholder.
+- Real Al-Imran dewan, sofa, bed, study table, table and LCD cabinet photographs.
 - Workshop / craftsmanship photographs (with permission from anyone pictured).
-- Documented, client-approved projects to replace the four sample projects.
 
-## 2. Licensed stock photography — 38 files in `public/images/stock/`
+### Honest notes on the representative photography
+
+- `sofa-traditional-1` is a Kashmiri (Srinagar houseboat) interior, not Pakistani; it is captioned only as a carved wooden sofa.
+- `dewan-1` is a deewan from Wikimedia Commons (location unconfirmed); `detail-carving-2` is an unfinished Chiniot headboard.
+- `workshop-craftsman` shows a carver in Saharanpur, India. It represents the craft, not the Al-Imran workshop.
+- Several door photographs are European or East Asian doors, used only to illustrate a door *style*.
+- Wikimedia images are CC BY-SA: they are credited on `/credits` (linked from every page footer).
+
+## 2. Licensed stock photography — 70 files in `public/images/stock/`
 
 All under the Unsplash License (free commercial use; attribution not required but recorded). Used for editorial,
 category and "representative image" roles only. On product and project pages they are captioned **"Representative image"**.
@@ -63,8 +73,85 @@ category and "representative image" roles only. On product and project pages the
 | `editorial-2` | 2400×1595 | Fluted pine cabinet in diagonal sunlight | ʕ •ᴥ•ʔShen :D | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/diagonal-sunlight-highlights-a-wooden-cabinet-next-to-a-window-6OygJ-R3ICg |
 | `editorial-3` | 2400×1600 | Low wooden table in a calm minimal room | Daniel Chen | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/brown-wooden-bench-near-window-SoNaNOFT974 |
 | `editorial-4` | 1800×2400 | Minimal oak desk, shelf and chair | Jeffery Ho | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/brown-wooden-table-with-chairs-TIN_Lh9-Y7g |
+| `hero-door-monumental` | 2800×1867 | Monumental arched timber entrance in a white wall | Bailey Mahon | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/19659021/ |
+| `hero-door-monumental-portrait` | 1600×2400 | Monumental studded arched timber double door | Antoine Conotte | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/19511656/ |
+| `sofa-modern-1` | 1769×2400 | Contemporary sofa in a timber-lined living room | Caroline Badran | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/75b60epaBAs |
+| `sofa-modern-2` | 2400×2400 | Contemporary sofas against a slatted timber wall | Tile Merchant Ireland | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/Kost8p_Yhqg |
+| `sofa-traditional-1` | 2400×1600 | Carved walnut sofa in a Kashmiri carved-timber interior | Syed Qaarif Andrabi | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/9420747/ |
+| `dewan-1` | 2400×1600 | Traditional South Asian wooden deewan with fretwork back | Sobia Baluch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | https://commons.wikimedia.org/w/index.php?curid=30272005 |
+| `dewan-2` | 2400×1600 | Detail of a traditional wooden deewan backrest | Sobia Baluch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | https://commons.wikimedia.org/w/index.php?curid=30272004 |
+| `door-carved-southasian` | 1800×2400 | Carved geometric wooden door in a tiled Mughal brick arch, Lahore | Muhammad Hamza | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/39696044/ |
+| `door-flush-modern` | 1920×2400 | Flush walnut-veneer interior doors | Max Vakhtbovych | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/8134757/ |
+| `door-double-entrance-2` | 1800×2400 | Grand carved oak double entrance doors | Stephanie Klepacki | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/uoZ04jKo3ns |
+| `door-decorative-2` | 1800×2400 | Lotus-carved arched wooden double door | Karolina | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/30634322/ |
+| `door-decorative-3` | 1601×2400 | Teak double door under a carved jaali arch | Perry | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/39820651/ |
+| `door-geometric-2` | 2091×2400 | Carved geometric panelled doors with gilded inlay | Craig Manners | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/KgRrKaeR4LQ |
+| `door-panel-2` | 1600×2400 | Antique carved and studded panel door | Meanwhile In San Diego | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/12_Yox1y3JA |
+| `kitchen-architectural` | 2800×1867 | Oak kitchen with tall units and island | Frames For Your Heart | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/JDBVXignFdA |
+| `wardrobe-2` | 2400×1602 | Timber-lined walk-in dressing room | Max Vakhtbovych | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/7045314/ |
+| `wardrobe-3` | 1600×2400 | Freestanding two-door wooden wardrobe | Rumman Amin | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/3fFBoEHee28 |
+| `wardrobe-4` | 2400×1873 | Built-in oak wardrobe with fluted detailing | krishna kumar c | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/-xnPVP3ldqo |
+| `bed-1` | 2400×1601 | Carved wooden bed in a timber-clad bedroom | Jonathan Borba | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/30708768/ |
+| `bed-2` | 2400×1837 | Solid timber bed in a moody bedroom | Annie Spratt | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/4Wlp6m8hroE |
+| `study-table-1` | 1694×2400 | Dark wooden writing desk with lamp | Emily CHEN | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/32543097/ |
+| `study-table-2` | 1600×2400 | Solid wood writing table and spindle chair | PNW Production | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/8250983/ |
+| `table-1` | 1600×2400 | Round walnut table in raking sunlight | Jubéo Hernandez | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/EbhP_1yWIgk |
+| `table-2` | 1600×2400 | Walnut dining table in low light | Lee Campbell | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/YuIMhzOKofY |
+| `lcd-cabinet-1` | 2400×1721 | Walnut TV console and wall cabinets | Max Vakhtbovych | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/6636320/ |
+| `lcd-cabinet-2` | 2400×1602 | Dark-wood built-in TV wall unit | Max Vakhtbovych | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/6585620/ |
+| `detail-carving-1` | 2400×1600 | Close-up of hand-carved floral woodwork | Magda Ehlers | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/4611338/ |
+| `detail-carving-2` | 2400×1600 | Hand-carved bed headboard in production, Chiniot | Marsmux | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/w/index.php?curid=89324616 |
+| `detail-grain-1` | 1600×2400 | Figured hardwood grain macro | Brice Cooper | [Unsplash License](https://unsplash.com/license) | https://unsplash.com/photos/ghTV8xLsweY |
+| `detail-finishing-1` | 2400×1600 | Hands brushing oil finish onto timber | Ono Kosuki | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/5974333/ |
+| `workshop-craftsman` | 1668×2400 | Woodcarver chiselling a pierced floral panel, Saharanpur | saraswati biruli | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/37011185/ |
+| `contact-closing` | 2800×2036 | Open panelled door onto a sunlit garden | heba alwahsh | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/14330674/ |
 
 ### Where stock photos are used (site slots)
+- `door-hero` → `hero-entrance`
+- `door-hero-portrait` → `hero-door-monumental-portrait`
+- `door-carved` → `door-carved-southasian`
+- `door-geometric` → `door-geometric-2`
+- `door-double` → `door-modern-double`
+- `door-panel` → `door-panel-interior`
+- `door-heritage` → `door-decorative-3`
+- `door-minimal` → `door-minimal-shadow`
+- `door-contemporary` → `door-contemporary-single`
+- `door-japanese` → `door-japanese-entrance`
+- `kitchen-hero` → `kitchen-wood-modern`
+- `kitchen-island` → `kitchen-island`
+- `kitchen-wide` → `kitchen-architectural`
+- `wardrobe-hero` → `wardrobe-built-in`
+- `wardrobe-dressing` → `dressing-room`
+- `wardrobe-2` → `wardrobe-3`
+- `wardrobe-3` → `wardrobe-2`
+- `wardrobe-4` → `wardrobe-4`
+- `bed-hero` → `bedroom-wood-headboard`
+- `bed-2` → `bed-1`
+- `bed-calm` → `bedroom-calm`
+- `bed-3` → `bed-2`
+- `sofa-modern` → `sofa-modern-1`
+- `sofa-modern-2` → `sofa-modern-2`
+- `sofa-traditional` → `sofa-traditional-1`
+- `dewan-hero` → `dewan-1`
+- `dewan-2` → `detail-carving-2`
+- `detail-carving` → `detail-carving-1`
+- `study-hero` → `study-table-2`
+- `study-2` → `study-table-1`
+- `study-desk` → `editorial-4`
+- `table-hero` → `dining-table-wood`
+- `table-2` → `table-1`
+- `table-3` → `table-2`
+- `lcd-hero` → `media-wall`
+- `lcd-2` → `lcd-cabinet-1`
+- `lcd-sideboard` → `lcd-cabinet-2`
+- `door-double-carved` → `door-double-entrance-2`
+- `door-flush` → `door-flush-modern`
+- `door-lotus` → `door-decorative-2`
+- `door-studded` → `door-panel-2`
+- `door-arched-gate` → `hero-door-monumental`
+- `detail-finishing` → `detail-finishing-1`
+- `detail-chiniot` → `detail-carving-2`
+- `workshop-bench` → `workshop`
 - `philosophy-detail` → `joinery-dovetail`
 - `collection-doors` → `door-modern-double`
 - `collection-kitchens` → `kitchen-wood-modern`
@@ -81,15 +168,15 @@ category and "representative image" roles only. On product and project pages the
 - `living-wardrobe` → `dressing-room`
 - `living-media` → `media-wall`
 - `bespoke-hero` → `editorial-2`
-- `about-workshop` → `workshop`
+- `about-workshop` → `workshop-craftsman`
 - `about-hands` → `craft-hands`
 - `materials-hero` → `timber-stack`
-- `contact-door` → `door-japanese-entrance`
+- `contact-door` → `contact-closing`
 - `projects-hero` → `interior-wood-ceiling-or-joinery`
 - `hero-door-photo` → `hero-entrance`
 - `craft-tools` → `tools-on-bench`
 - `craft-joinery` → `joinery-detail`
-- `grain-macro` → `wood-grain-macro`
+- `grain-macro` → `detail-grain-1`
 - `staircase` → `staircase-wood`
 - `editorial-cabinet` → `editorial-1`
 - `editorial-room` → `editorial-3`
@@ -119,10 +206,11 @@ Rendered by `scripts/generate-textures.mjs` (deterministic procedural wood grain
 
 Swatch slots: `material-walnut`, `material-teak`, `material-oak`, `material-ebony`, `material-wide`
 
-## 4. Placeholders still awaiting photography — 1 registry slots (+ DM model pages, PVC door)
+## 4. Placeholders still awaiting photography — 2 registry slots (+ DM model pages, PVC door)
 
 | Slot | Alt | Photograph needed |
 |---|---|---|
+| `sofa-traditional-2` | Carving on a traditional wooden sofa | Close detail of the carving on a traditional sofa back or arm. Portrait 4:5. |
 | `hero-entrance` | A pair of tall wooden entrance doors | Hero: an Al-Imran double entrance door, installed, shot straight-on at eye level at dusk with warm interior light. Landscape 3:2 or wider, min 2400px. |
 | Fiber door DM-713 / DM-721 / DM-773 / DM-776 | Fiber door model … | Approved catalogue photograph of each model, full leaf, straight-on |
 | PVC door | PVC Door | PVC door from client material |

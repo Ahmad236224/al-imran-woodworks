@@ -513,6 +513,84 @@ const DRAWINGS: Record<DrawingKind, { viewBox: string; body: ReactNode }> = {
       </>
     ),
   },
+  sofa: {
+    viewBox: "0 0 400 240",
+    body: (
+      <>
+        <path d="M70 92 Q70 82 80 82 L320 82 Q330 82 330 92 L330 140 L70 140 Z" />
+        <rect x={52} y={110} width={30} height={62} rx={4} />
+        <rect x={318} y={110} width={30} height={62} rx={4} />
+        <rect x={82} y={140} width={236} height={32} />
+        <line x1={200} y1={140} x2={200} y2={172} className="drawing-faint" />
+        <line x1={200} y1={86} x2={200} y2={140} className="drawing-faint" />
+        <line x1={58} y1={172} x2={342} y2={172} />
+        <path d="M66 172 L62 206 M334 172 L338 206" />
+        <Ground x1={10} x2={390} y={206} />
+        <DimH x1={52} x2={348} y={220} />
+      </>
+    ),
+  },
+  "sofa-carved": {
+    viewBox: "0 0 400 240",
+    body: (
+      <>
+        <path d="M70 120 L70 92 Q110 92 130 74 Q165 50 200 50 Q235 50 270 74 Q290 92 330 92 L330 120" />
+        <path d="M86 116 L86 100 Q120 100 140 84 Q170 64 200 64 Q230 64 260 84 Q280 100 314 100 L314 116" className="drawing-faint" />
+        {range(7).map((i) => (
+          <circle key={i} cx={128 + i * 24} cy={96 - Math.round(Math.sin((i / 6) * Math.PI) * 18)} r={5} className="drawing-faint" />
+        ))}
+        <circle cx={200} cy={78} r={9} />
+        <path d="M54 172 L54 126 Q54 112 68 114 L76 116 L76 150" />
+        <path d="M346 172 L346 126 Q346 112 332 114 L324 116 L324 150" />
+        <rect x={76} y={120} width={248} height={30} className="drawing-faint" />
+        <rect x={70} y={150} width={260} height={22} />
+        <path d="M60 172 Q58 192 66 206 M340 172 Q342 192 334 206" />
+        <Ground x1={10} x2={390} y={206} />
+        <DimH x1={54} x2={346} y={220} />
+      </>
+    ),
+  },
+  dewan: {
+    viewBox: "0 0 400 240",
+    body: (
+      <>
+        <rect x={50} y={150} width={300} height={16} />
+        <rect x={56} y={132} width={288} height={18} rx={3} className="drawing-faint" />
+        <path d="M50 150 L50 104 Q50 96 58 96 L66 96 L66 132" />
+        <path d="M350 150 L350 104 Q350 96 342 96 L334 96 L334 132" />
+        {[84, 120, 156].map((x) => (
+          <rect key={x} x={x} y={106} width={30} height={26} rx={6} className="drawing-faint" />
+        ))}
+        {range(14).map((i) => (
+          <line key={i} x1={60 + i * 21} y1={170} x2={60 + i * 21} y2={190} className="drawing-faint" />
+        ))}
+        <path d="M58 166 L58 206 M342 166 L342 206" />
+        <Ground x1={10} x2={390} y={206} />
+        <DimH x1={50} x2={350} y={220} />
+      </>
+    ),
+  },
+  desk: {
+    viewBox: "0 0 400 240",
+    body: (
+      <>
+        <rect x={70} y={104} width={260} height={10} />
+        <rect x={232} y={114} width={92} height={56} />
+        {[132, 151].map((y) => (
+          <line key={y} x1={232} y1={y} x2={324} y2={y} />
+        ))}
+        {[123, 142, 161].map((y) => (
+          <line key={y} x1={268} y1={y} x2={288} y2={y} className="drawing-faint" />
+        ))}
+        <path d="M78 114 L80 206 M90 114 L90 206" />
+        <path d="M232 170 L234 206 M324 170 L322 206" />
+        <rect x={120} y={64} width={46} height={40} className="drawing-faint" />
+        <path d="M200 104 L206 70 L222 70" className="drawing-faint" />
+        <Ground x1={10} x2={390} y={206} />
+        <DimH x1={70} x2={330} y={220} />
+      </>
+    ),
+  },
   sideboard: {
     viewBox: "0 0 400 240",
     body: (

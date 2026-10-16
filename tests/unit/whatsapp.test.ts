@@ -49,6 +49,29 @@ describe("buildEnquiryMessage", () => {
     );
   });
 
+  it("names the category and the product's catalogue facets", () => {
+    const msg = buildEnquiryMessage({
+      context: "product",
+      productName: "Carved Wooden Door",
+      categoryName: "Doors",
+      attributes: [
+        { label: "Type", value: "Solid" },
+        { label: "Style", value: "Carved, Traditional" },
+        { label: "Empty", value: "  " },
+      ],
+      finish: "Dark walnut tone",
+    });
+    expect(msg.split("\n").slice(0, 6)).toEqual([
+      "Assalamualaikum, I'm interested in Al-Imran Wood Works Carved Wooden Door.",
+      "",
+      "Category: Doors",
+      "Type: Solid",
+      "Style: Carved, Traditional",
+      "Preferred finish: Dark walnut tone",
+    ]);
+    expect(msg).not.toContain("Empty:");
+  });
+
   it("omits empty fields entirely", () => {
     const msg = buildEnquiryMessage({ context: "product", productName: "Wardrobe", finish: "  ", city: "" });
     expect(msg).not.toMatch(/Preferred finish|Project city|Quantity|Dimensions/);

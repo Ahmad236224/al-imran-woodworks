@@ -1,28 +1,53 @@
 import { expect, test } from "@playwright/test";
 
 const cards = (page: import("@playwright/test").Page) => page.locator("main ul li a[href^='/products/']");
+const grid = (page: import("@playwright/test").Page) => page.locator("#catalogue ul").filter({ has: page.locator("li.card-enter") }).first();
 
 test.describe("catalogue", () => {
-  test("doors category lists all doors and filters to the fiber range", async ({ page }) => {
+  test("doors filter by type: the fiber range lists the four DM models", async ({ page }) => {
     await page.goto("/collections/doors");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Doors");
-    const grid = page.locator("main ul.card-enter, main ul").filter({ has: page.locator("li.card-enter") }).first();
-    await expect(grid.locator("li.card-enter")).toHaveCount(15);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(17);
 
-    await page.getByRole("group", { name: "Type of piece" }).getByRole("button", { name: /Fiber doors/ }).click();
+    await page.getByRole("group", { name: "(Type)" }).getByRole("button", { name: "Fiber", exact: true }).click();
     await expect(page).toHaveURL(/sub=fiber/);
-    await expect(grid.locator("li.card-enter")).toHaveCount(4);
-    for (const m of ["DM-713", "DM-721", "DM-773", "DM-776"]) await expect(grid).toContainText(m);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(4);
+    for (const m of ["DM-713", "DM-721", "DM-773", "DM-776"]) await expect(grid(page)).toContainText(m);
   });
 
-  test("filter state survives reload via the URL, and the range filter works", async ({ page }) => {
-    await page.goto("/collections/doors?type=model");
-    const grid = page.locator("main ul").filter({ has: page.locator("li.card-enter") }).first();
-    await expect(grid.locator("li.card-enter")).toHaveCount(4);
-    await page.getByRole("button", { name: "Made to order" }).click();
-    await expect(grid.locator("li.card-enter")).toHaveCount(11);
+  test("door style is an independent filter, combinable with type, and survives reload", async ({ page }) => {
+    await page.goto("/collections/doors?style=carved");
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
+    await expect(grid(page)).toContainText("Carved Wooden Door");
+
+    await page.getByRole("group", { name: "(Style)" }).getByRole("button", { name: "Decorative", exact: true }).click();
+    await expect(page).toHaveURL(/style=decorative/);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(3);
+
+    // type + style together
+    await page.getByRole("group", { name: "(Type)" }).getByRole("button", { name: "CNC", exact: true }).click();
+    await expect(page).toHaveURL(/sub=cnc/);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
+
+    await page.reload();
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
     await page.getByRole("button", { name: "Clear filters" }).click();
-    await expect(grid.locator("li.card-enter")).toHaveCount(15);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(17);
+  });
+
+  test("an empty combination offers a WhatsApp enquiry instead of a dead end", async ({ page }) => {
+    await page.goto("/collections/doors?sub=pvc&style=carved");
+    await expect(page.getByText(/No catalogued doors match/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ask on WhatsApp" })).toBeVisible();
+  });
+
+  test("sofas show modern and traditional side by side", async ({ page }) => {
+    await page.goto("/collections/sofas");
+    await expect(page.getByRole("link", { name: /Modern/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Traditional/ }).first()).toBeVisible();
+    await page.goto("/collections/sofas?sub=traditional");
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
+    await expect(grid(page)).toContainText("Traditional Carved Sofa Set");
   });
 
   test("product cards open the matching product page", async ({ page }) => {
@@ -53,20 +78,26 @@ test.describe("catalogue", () => {
     await expect(thumbs.nth(1)).toHaveAttribute("aria-current", /true/);
   });
 
-  test("every category renders and unknown slugs 404", async ({ page, request }) => {
-    for (const slug of ["doors", "kitchens", "wardrobes", "bedroom", "living", "interiors"]) {
+  test("all nine categories render, retired URLs redirect and unknown slugs 404", async ({ page, request }) => {
+    for (const slug of ["doors", "kitchen-cabinets", "wardrobes", "beds", "sofas", "dewan", "study-tables", "tables", "lcd-cabinets"]) {
       const r = await page.goto(`/collections/${slug}`);
-      expect(r?.status()).toBe(200);
+      expect(r?.status(), slug).toBe(200);
       await expect(cards(page).first()).toBeVisible();
     }
+    await page.goto("/collections/kitchens");
+    await expect(page).toHaveURL(/\/collections\/kitchen-cabinets$/);
+    await page.goto("/projects");
+    await expect(page).toHaveURL(/\/collections$/);
     expect((await request.get("/collections/staircases")).status()).toBe(404);
     expect((await request.get("/products/not-a-product")).status()).toBe(404);
   });
 
-  test("product images load (or fall back to labelled plates)", async ({ page }) => {
-    await page.goto("/collections/kitchens");
-    await page.waitForLoadState("networkidle");
-    const broken = await page.$$eval("img", (imgs) => imgs.filter((i) => i.complete && i.naturalWidth === 0).length);
-    expect(broken).toBe(0);
+  test("category images load (or fall back to labelled plates)", async ({ page }) => {
+    for (const slug of ["kitchen-cabinets", "dewan"]) {
+      await page.goto(`/collections/${slug}`);
+      await page.waitForLoadState("networkidle");
+      const broken = await page.$$eval("img", (imgs) => imgs.filter((i) => i.complete && i.naturalWidth === 0).length);
+      expect(broken, slug).toBe(0);
+    }
   });
 });

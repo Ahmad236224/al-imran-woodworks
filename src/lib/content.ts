@@ -1,49 +1,12 @@
-import { projects } from "@/data/projects";
 import { articles } from "@/data/journal";
-import type { JournalArticle, Project } from "@/types/catalogue";
+import type { JournalArticle } from "@/types/catalogue";
 
 /**
- * Editorial queries. Pages read projects and journal articles only through these helpers so that
+ * Editorial queries. Pages read journal articles only through these helpers so that
  * drafts can never leak into rendered pages, links or the sitemap.
  */
 
 const isPublished = <T extends { publication: string }>(x: T) => x.publication === "published";
-
-// Projects ---------------------------------------------------------------------------------------
-
-export function getProjects(): Project[] {
-  return projects.filter(isPublished);
-}
-
-export function getProject(slug: string): Project | undefined {
-  return getProjects().find((p) => p.slug === slug);
-}
-
-/** Distinct project types in data order, for filters. */
-export function getProjectTypes(): string[] {
-  return [...new Set(getProjects().map((p) => p.type))];
-}
-
-/** Explicit related projects first, then projects sharing a category. Max `limit`. */
-export function getRelatedProjects(project: Project, limit = 2): Project[] {
-  const all = getProjects().filter((p) => p.slug !== project.slug);
-  const picked: Project[] = [];
-  const add = (p: Project | undefined) => {
-    if (p && !picked.some((x) => x.slug === p.slug) && picked.length < limit) picked.push(p);
-  };
-  project.related.forEach((slug) => add(all.find((p) => p.slug === slug)));
-  all.filter((p) => p.categories.some((c) => project.categories.includes(c))).forEach(add);
-  all.forEach(add);
-  return picked;
-}
-
-export function isSample(p: Pick<Project, "status">): boolean {
-  return p.status === "sample";
-}
-
-export function projectHref(slug: string) {
-  return `/projects/${slug}`;
-}
 
 // Journal ----------------------------------------------------------------------------------------
 

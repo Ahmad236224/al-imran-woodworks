@@ -13,7 +13,16 @@ export type Verification = "client-material" | "public-profile" | "business-conf
 /** Only "published" records are rendered, linked, or listed in the sitemap. */
 export type Publication = "published" | "draft";
 
-export type CategorySlug = "doors" | "kitchens" | "wardrobes" | "bedroom" | "living" | "interiors";
+export type CategorySlug =
+  | "doors"
+  | "kitchen-cabinets"
+  | "wardrobes"
+  | "beds"
+  | "sofas"
+  | "dewan"
+  | "study-tables"
+  | "tables"
+  | "lcd-cabinets";
 
 export interface Subcategory {
   slug: string;
@@ -26,19 +35,29 @@ export interface Subcategory {
 
 export interface Category {
   slug: CategorySlug;
-  /** Catalogue letter used in editorial numbering (A–F). */
-  letter: string;
+  /** Two-digit catalogue number used in editorial numbering ("01"–"09"). */
+  index: string;
   name: string;
   /** Short label for navigation. */
   navLabel: string;
-  headline: string;
+  /** One short line. The photography carries the story. */
   intro: string;
-  body: string[];
   hero: MediaRef;
+  /** Portrait crop for small screens; falls back to `hero`. */
+  heroPortrait?: MediaRef;
+  /** Second hero photograph for split heroes (sofas: traditional beside modern). */
+  heroSecond?: MediaRef;
+  /** Category gallery shown below the introduction. */
+  gallery: MediaRef[];
   drawing: DrawingKind;
   verification: Verification;
   publication: Publication;
+  /** Primary facet, e.g. door type (MDF, CNC…) or sofa style. */
+  rangeLabel: string;
   subcategories: Subcategory[];
+  /** Optional second, independent facet (doors: style). */
+  stylesLabel?: string;
+  styles?: Subcategory[];
   seo: { title: string; description: string };
 }
 
@@ -53,7 +72,10 @@ export interface Product {
   /** "model" = a specific catalogued design; "commission" = a made-to-order product line. */
   kind: "model" | "commission";
   category: CategorySlug;
-  subcategory: string;
+  /** Primary facet (door type, sofa style…). null when the business has not confirmed it. */
+  subcategory: string | null;
+  /** Secondary facet slugs (door styles). */
+  styles: string[];
   shortDescription: string;
   description: string[];
   gallery: MediaRef[];

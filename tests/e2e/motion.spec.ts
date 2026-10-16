@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/collections", "/bespoke", "/about", "/projects"];
+const ROUTES = ["/", "/collections", "/collections/doors", "/about", "/contact"];
 
 test("reduced motion: all content is visible without scrolling", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

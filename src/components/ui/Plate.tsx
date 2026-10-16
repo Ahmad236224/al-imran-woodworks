@@ -55,7 +55,7 @@ export function Plate({
   const showDrawing = !hasPhoto && drawing && asset.drawing;
   const label =
     asset.status === "placeholder"
-      ? "Illustration — photograph pending"
+      ? "Photograph to come"
       : asset.status === "generated"
         ? "Generated material study"
         : asset.status === "stock" && asset.representative
@@ -73,10 +73,19 @@ export function Plate({
       <div className="plate-media absolute inset-0">
         <div className={cn("absolute inset-0", parallax ? "-top-[8%] -bottom-[8%]" : null)} data-parallax={parallax}>
         {hasPhoto ? (
-          <Image src={asset.src!} alt={asset.alt} fill sizes={sizes} priority={priority} className="object-cover" />
+          <Image
+            src={asset.src!}
+            alt={asset.alt}
+            fill
+            sizes={sizes}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            className="object-cover"
+            style={asset.focus ? { objectPosition: asset.focus } : undefined}
+          />
         ) : (
           <>
-            <Image src={surface.src} alt="" fill sizes={sizes} priority={priority} className="object-cover" aria-hidden="true" />
+            <Image src={surface.src} alt="" fill sizes={sizes} loading={priority ? "eager" : "lazy"} className="object-cover" aria-hidden="true" />
             {/* raking light + vignette, so flat textures read as lit material */}
             <div
               aria-hidden="true"
@@ -93,7 +102,7 @@ export function Plate({
       </div>
 
       {showDrawing && (
-        <div aria-hidden="true" className={cn("absolute inset-0 flex items-center justify-center p-[9%]", lightSurface ? "text-espresso/80" : "text-bronze-light/80")}>
+        <div aria-hidden="true" className={cn("absolute inset-0 flex items-center justify-center p-[12%]", lightSurface ? "text-ink/70" : "text-blush/80")}>
           <Drawing kind={asset.drawing!} className={cn("h-full w-full", drawingClassName)} />
         </div>
       )}
@@ -101,8 +110,8 @@ export function Plate({
       {label && labelPlaceholders && !hideLabel && (
         <figcaption
           className={cn(
-            "pointer-events-none absolute bottom-3 left-3 right-3 flex items-center gap-2 text-[0.625rem] font-semibold uppercase tracking-[0.2em]",
-            hasPhoto ? "right-auto bg-ebony/60 px-2.5 py-1.5 text-ivory/90 backdrop-blur-sm" : lightSurface ? "text-espresso/80" : "text-ivory/75",
+            "index pointer-events-none absolute bottom-3 left-3 right-3 flex items-center gap-2 uppercase",
+            hasPhoto ? "right-auto bg-ink/55 px-2 py-1 text-bone/90 backdrop-blur-sm" : lightSurface ? "text-ink/75" : "text-bone/80",
           )}
         >
           <span aria-hidden="true" className="inline-block h-px w-4 bg-current" />

@@ -1,8 +1,8 @@
 # Al-Imran Wood Works — website
 
-The digital showroom for **Al-Imran Wood Works**: architectural doors, kitchens, wardrobes, furniture and interior
-woodwork. It's a multi-page Next.js site with a data-driven catalogue and WhatsApp consultation enquiries. There is no
-cart or checkout.
+The digital showroom for **Al-Imran Wood Works**, Lahore: a photography-led portfolio of nine collections (doors, kitchen
+cabinets, wardrobes, beds, sofas, dewan, study tables, tables, LCD cabinets) with product pages and WhatsApp enquiries.
+There is no cart, checkout or login. Design rules: `docs/DESIGN-SYSTEM.md`.
 
 ## Run it
 
@@ -39,19 +39,19 @@ No test opens wa.me or sends a message.
 | Path | What |
 |---|---|
 | `src/config/site.ts` | **All business facts** (verified or `null`). |
-| `src/data/categories.ts`, `src/data/products.ts` | Catalogue (A–F categories, subcategories with verification/publication status, products). |
-| `src/data/projects.ts`, `src/data/journal.ts` | Projects (currently labelled samples) and journal articles. |
+| `src/data/categories.ts`, `src/data/products.ts` | Catalogue: nine categories; doors have two facets (type `?sub=`, style `?style=`); products. |
+| `src/data/journal.ts` | Journal articles (drafts for client review). |
 | `src/data/assets.ts` | **Media registry**. Every image slot, its status and alt text. Swap in real photos here. |
-| `src/data/stock-photos.ts` | Licensed stock photo records (Unsplash License). |
+| `src/data/stock-photos.ts` | Licensed photo records (Unsplash, Pexels, Wikimedia CC BY-SA), credited at `/credits`. |
 | `src/lib/catalogue.ts`, `src/lib/content.ts` | Published-only data queries (drafts can never leak). |
 | `src/lib/whatsapp.ts` | Number normalisation, message builder, wa.me URL builder. |
-| `src/components/` | `layout/` header, menu, footer · `home/` homepage sections · `collections/`, `products/` catalogue · `projects/`, `editorial/` · `enquiry/` WhatsApp sheet · `motion/` GSAP orchestration · `ui/` Plate, Rail, Breadcrumbs · `art/` architectural drawings |
+| `src/components/` | `layout/` header, menu, footer · `home/` hero + homepage chapters · `collections/` listing, gallery · `products/` · `editorial/` · `enquiry/` WhatsApp sheet · `motion/` GSAP orchestration · `ui/` Plate, Rail, Breadcrumbs · `art/` placeholder drawings |
 | `scripts/` | Texture generator, asset-manifest / catalogue-register generators, screenshot & audit tools. |
 | `docs/` | `DESIGN-SYSTEM.md`, `ASSET-MANIFEST.md`, `BUSINESS-DETAILS.md`, `CATALOGUE-REGISTER.md`. |
 
 ## Common edits
 
-- **Add a product:** add an entry in `src/data/products.ts` (category + published subcategory). It appears in its
+- **Add a product:** add an entry in `src/data/products.ts` (category + a published type/range and/or door styles). It appears in its
   category page, filters, sitemap and related products automatically.
 - **Publish a draft subcategory:** confirm with the business, then set `verification: "business-confirmed"`, `publication: "published"`.
 - **Replace a photo:** see "How to add real photography" in `docs/ASSET-MANIFEST.md`.

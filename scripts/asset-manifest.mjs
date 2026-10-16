@@ -5,7 +5,7 @@ const { STOCK_PHOTOS } = await import("../src/data/stock-photos.ts");
 const assets = readFileSync("src/data/assets.ts", "utf8");
 const pending = [...assets.matchAll(/^  "([a-z0-9-]+)": pending\(\s*"[^"]+",\s*"[^"]+",\s*"([^"]+)",\s*"([^"]+)"/gm)].map((m) => ({ id: m[1], alt: m[2], brief: m[3] }));
 const generated = [...assets.matchAll(/^  "([a-z0-9-]+)": generated\("([^"]+)", "([^"]+)"\)/gm)].map((m) => ({ id: m[1], file: m[2], alt: m[3] }));
-const mapped = [...assets.matchAll(/^  "([a-z0-9-]+)": stock\("([a-z0-9-]+)"\)/gm)].map((m) => ({ slot: m[1], photo: m[2] }));
+const mapped = [...assets.matchAll(/^  "([a-z0-9-]+)": stock\("([a-z0-9-]+)"(?:, \{[^}]*\})?\)/gm)].map((m) => ({ slot: m[1], photo: m[2] }));
 const textures = readdirSync("public/textures");
 const rows = Object.entries(STOCK_PHOTOS).map(([id, p]) => `| \`${id}\` | ${p.width}×${p.height} | ${p.subject} | ${p.creator ?? "—"} | [${p.license}](${p.licenseUrl}) | ${p.sourceUrl} |`);
 const md = `# Asset Manifest
@@ -25,8 +25,18 @@ Needed most urgently:
 - Catalogue photographs of fiber doors **DM-713, DM-721, DM-773, DM-776** (product pages currently show a labelled outline).
 - Any approved photographs of real Al-Imran doors, kitchens, wardrobes, bedroom/living furniture and interior woodwork.
 - Approved logo files (SVG preferred). The site uses an interim typographic wordmark.
+- **Traditional carved wooden sofa sets** — the highest-priority gap. No second authentic, licensable photograph of a
+  Pakistani carved sofa set could be found; the \`sofa-traditional-2\` slot is a labelled placeholder.
+- Real Al-Imran dewan, sofa, bed, study table, table and LCD cabinet photographs.
 - Workshop / craftsmanship photographs (with permission from anyone pictured).
-- Documented, client-approved projects to replace the four sample projects.
+
+### Honest notes on the representative photography
+
+- \`sofa-traditional-1\` is a Kashmiri (Srinagar houseboat) interior, not Pakistani; it is captioned only as a carved wooden sofa.
+- \`dewan-1\` is a deewan from Wikimedia Commons (location unconfirmed); \`detail-carving-2\` is an unfinished Chiniot headboard.
+- \`workshop-craftsman\` shows a carver in Saharanpur, India. It represents the craft, not the Al-Imran workshop.
+- Several door photographs are European or East Asian doors, used only to illustrate a door *style*.
+- Wikimedia images are CC BY-SA: they are credited on \`/credits\` (linked from every page footer).
 
 ## 2. Licensed stock photography — ${rows.length} files in \`public/images/stock/\`
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/data/categories";
 import { products } from "@/data/products";
-import { getCategories, getModelProducts, getProduct, getProducts, getRelatedProducts, productTitle } from "@/lib/catalogue";
+import { getCategories, getCategory, getModelProducts, getProduct, getProducts, getProductsByCategory, getRelatedProducts, productTitle } from "@/lib/catalogue";
 import { resolveMedia } from "@/data/assets";
 import { STOCK_PHOTOS } from "@/data/stock-photos";
 import { existsSync } from "node:fs";
@@ -15,20 +15,58 @@ describe("catalogue integrity", () => {
     expect(productTitle(getProduct("fiber-door-dm-721")!)).toBe("Fiber Door DM-721");
   });
 
-  it("never publishes unverified subcategories", () => {
-    for (const c of getCategories()) for (const s of c.subcategories) expect(s.verification).not.toBe("unverified");
-    const drafts = categories.flatMap((c) => c.subcategories.filter((s) => s.verification === "unverified"));
-    expect(drafts.length).toBeGreaterThan(0);
-    drafts.forEach((s) => expect(s.publication).toBe("draft"));
+  it("publishes exactly the nine confirmed service categories", () => {
+    expect(getCategories().map((c) => c.name)).toEqual([
+      "Doors",
+      "Kitchen Cabinets",
+      "Wardrobes",
+      "Beds",
+      "Sofas",
+      "Dewan",
+      "Study Tables",
+      "Tables",
+      "LCD Cabinets",
+    ]);
+    for (const c of getCategories()) expect(getProductsByCategory(c.slug).length, c.slug).toBeGreaterThan(0);
   });
 
-  it("every published product belongs to a published category/subcategory", () => {
+  it("supports every door type and door style from the brief, independently", () => {
+    const doors = getCategory("doors")!;
+    expect(doors.subcategories.map((s) => s.name)).toEqual(["HDX", "MDF", "HDF", "CNC", "Solid", "Semi-Solid", "Fiber", "PVC", "Ply"]);
+    expect(doors.styles!.map((s) => s.name)).toEqual(["Modern", "Traditional", "Carved", "Geometric", "Panel", "Double Entrance", "Flush", "Decorative"]);
+    const doorProducts = getProductsByCategory("doors");
+    for (const t of doors.subcategories) expect(doorProducts.some((p) => p.subcategory === t.slug), t.slug).toBe(true);
+    for (const s of doors.styles!) expect(doorProducts.some((p) => p.styles.includes(s.slug)), s.slug).toBe(true);
+  });
+
+  it("gives modern and traditional sofas equal standing", () => {
+    const sofas = getProductsByCategory("sofas");
+    expect(sofas.filter((p) => p.subcategory === "modern").length).toBe(sofas.filter((p) => p.subcategory === "traditional").length);
+    expect(sofas.length).toBeGreaterThan(0);
+  });
+
+  it("never publishes unverified facets", () => {
+    for (const c of getCategories()) for (const s of [...c.subcategories, ...(c.styles ?? [])]) expect(s.verification).not.toBe("unverified");
+    for (const c of categories) for (const s of [...c.subcategories, ...(c.styles ?? [])]) if (s.verification === "unverified") expect(s.publication).toBe("draft");
+  });
+
+  it("every published product carries only published facets of a published category", () => {
     const cats = getCategories();
     for (const p of getProducts()) {
       const c = cats.find((x) => x.slug === p.category);
       expect(c, p.slug).toBeDefined();
-      expect(c!.subcategories.some((s) => s.slug === p.subcategory), p.slug).toBe(true);
+      if (p.subcategory !== null) expect(c!.subcategories.some((s) => s.slug === p.subcategory), p.slug).toBe(true);
+      for (const st of p.styles) expect(c!.styles?.some((s) => s.slug === st), `${p.slug}/${st}`).toBe(true);
+      expect(p.subcategory !== null || p.styles.length > 0, p.slug).toBe(true);
     }
+  });
+
+  it("every category image resolves to an existing file", () => {
+    for (const c of categories)
+      for (const m of [c.hero, c.heroPortrait, c.heroSecond, ...c.gallery].filter((x) => x !== undefined)) {
+        const a = resolveMedia(m);
+        if (a.src) expect(existsSync(pub(a.src)), a.src).toBe(true);
+      }
   });
 
   it("has unique ids and slugs", () => {

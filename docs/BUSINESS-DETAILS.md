@@ -13,6 +13,10 @@ invented value. Confirm each item below with Al-Imran Wood Works, then update `s
 | Facebook | profile.php?id=100054534036053 | Provided in brief |
 | Product families | Doors (MDF, CNC, fiber, solid, semi-solid, PVC), furniture, tables, kitchen work | Instagram bio |
 | Fiber door models | DM-713, DM-721, DM-773, DM-776 | Client promotional material (per brief) |
+| CEO | M. Imran Chughtai | Client brief (2026 redesign) |
+| Service categories | Wardrobes, Kitchen Cabinets, Beds, Sofas, Dewan, Study Tables, Tables, Doors, LCD Cabinets | Client brief (2026 redesign) |
+| Door types | HDX, MDF, HDF, CNC, Solid, Semi-Solid, Fiber, PVC, Ply | Client brief (2026 redesign) |
+| Door styles | Modern, Traditional, Carved, Geometric, Panel, Double Entrance, Flush, Decorative | Client brief (2026 redesign) |
 
 ## Outstanding — required before launch
 
@@ -33,6 +37,6 @@ invented value. Confirm each item below with Al-Imran Wood Works, then update `s
 | Lead times | `leadTime` per product | Not shown |
 | Prices | — | Deliberately not modelled; enquiries ask for an estimate |
 | Promotional claims: waterproof, anti-termite, durability, lifetime guarantee (fiber doors) | `claimsPendingApproval` | Stored internally, never rendered. Approve wording before publishing |
-| Completed-project attribution | `src/data/projects.ts` | Four clearly labelled **sample** layouts (noindex, excluded from sitemap) |
-| Final catalogue categories | `src/data/categories.ts` | Unverified subcategories kept as `draft` (see CATALOGUE-REGISTER.md) |
+| Completed projects | — | Sample project pages were removed in the redesign (`/projects` redirects to `/collections`). Add only documented, client-approved projects |
+| Which door types/styles apply to which products | `src/data/products.ts` | Style lines carry no type and type lines carry no style until the business pairs them |
 | Journal articles | `src/data/journal.ts` | Five general, educational drafts written for review — approve before launch |

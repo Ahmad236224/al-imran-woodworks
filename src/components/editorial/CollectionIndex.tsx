@@ -11,7 +11,7 @@ export function CollectionIndex({ tone = "light" }: { tone?: "light" | "dark" })
       {getCategories().map((c) => (
         <li key={c.slug} className={cn("border-b", dark ? "border-ivory/15" : "border-charcoal/15")}>
           <Link href={categoryHref(c.slug)} className="group grid-editorial items-baseline gap-y-2 py-6 md:py-8">
-            <span className={cn("numeral col-span-1 text-[1.25rem]", dark ? "text-bronze-light" : "text-walnut")}>{c.letter}</span>
+            <span className={cn("numeral col-span-1 text-[1.25rem]", dark ? "text-bronze-light" : "text-walnut")}>{c.index}</span>
             <span className="display-s col-span-3 transition-transform duration-700 ease-[var(--ease-craft)] group-hover:translate-x-2 md:col-span-5">
               {c.name}
             </span>

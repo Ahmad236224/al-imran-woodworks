@@ -1,28 +1,43 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   AL-IMRAN WOOD WORKS — DESIGN TOKENS
-   Palette drawn from the materials: ivory plaster, parchment, walnut, bronze
-   hardware, and the near-black of a lacquered entrance at dusk.
-   Text pairings are chosen for WCAG AA (see docs/DESIGN-SYSTEM.md).
+   AL-IMRAN WOOD WORKS — DESIGN TOKENS (2026 redesign)
+   Bone white, oxblood and near-black; the walnut tones come from the photography.
+   Oxblood is a controlled accent: index numbers, the primary call to action, hover states.
+   Contrast (WCAG): graphite on bone 6.1:1 · oxblood on bone 11:1 · ash on ink 6.7:1 · blush on ink 9.8:1.
    ========================================================================== */
 @theme {
-  --color-gallery: #faf7f2;
-  --color-ivory: #f4efe6;
-  --color-parchment: #e8e0d2;
-  --color-linen: #d9cfbe;
-  --color-stone: #8f877e;
-  --color-stone-ink: #5f574e; /* secondary text on light — 6.2:1 on ivory */
-  --color-charcoal: #24201c; /* primary text on light */
-  --color-espresso: #2e231c;
-  --color-ebony: #16110e; /* darkest surface */
-  --color-walnut: #74513a; /* accent text on light — 6.6:1 on ivory */
-  --color-bronze: #a88b66; /* accents on dark, rules, never small text on light */
-  --color-bronze-light: #cdb595; /* accent text on dark — 8.9:1 on ebony */
-  --color-mist: #b8ada0; /* secondary text on dark — 8.4:1 on ebony */
+  --color-bone: #f1eee7;
+  --color-bone-2: #e8e3d9;
+  --color-sand: #d9d2c5;
+  --color-ink: #171716;
+  --color-ink-2: #22211f;
+  --color-graphite: #5c5852; /* secondary text on bone */
+  --color-ash: #a39e95; /* secondary text on ink */
+  --color-oxblood: #581f27;
+  --color-oxblood-2: #74303a;
+  --color-blush: #d9b8b4; /* oxblood-family accent on ink */
+  --color-teak: #6b4a35;
 
-  --font-serif: var(--font-display), "Times New Roman", serif;
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Legacy names, mapped onto the new palette (secondary pages). */
+  --color-gallery: #f7f5f0;
+  --color-ivory: #f1eee7;
+  --color-parchment: #e8e3d9;
+  --color-linen: #d9d2c5;
+  --color-stone: #8a857c;
+  --color-stone-ink: #5c5852;
+  --color-charcoal: #171716;
+  --color-espresso: #22211f;
+  --color-ebony: #171716;
+  --color-walnut: #581f27;
+  --color-bronze: #8c6b52;
+  --color-bronze-light: #d9b8b4;
+  --color-mist: #a39e95;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* No serif in the identity: legacy "serif" utilities resolve to the grotesk. */
+  --font-serif: var(--font-sans);
 
   --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drawer: cubic-bezier(0.65, 0, 0.35, 1);
@@ -31,11 +46,11 @@
 }
 
 :root {
-  --gutter: clamp(1rem, 0.55rem + 2.2vw, 3.5rem);
-  --max: 90rem;
-  --section-y: clamp(5rem, 3rem + 8vw, 11rem);
-  --section-y-tight: clamp(3.5rem, 2.5rem + 5vw, 7rem);
-  --header-h: 4.5rem;
+  --gutter: clamp(1rem, 0.4rem + 2.4vw, 3rem);
+  --max: 100rem;
+  --section-y: clamp(6rem, 3rem + 10vw, 12.5rem);
+  --section-y-tight: clamp(3.5rem, 2rem + 5vw, 7rem);
+  --header-h: 4.25rem;
   color-scheme: light;
 }
 
@@ -47,26 +62,26 @@
     scroll-padding-top: calc(var(--header-h) + 1rem);
   }
   body {
-    background: var(--color-ivory);
-    color: var(--color-charcoal);
+    background: var(--color-bone);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.7;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-walnut);
-    color: var(--color-gallery);
+    background: var(--color-oxblood);
+    color: var(--color-bone);
   }
   :focus-visible {
-    outline: 2px solid var(--color-walnut);
+    outline: 2px solid var(--color-oxblood);
     outline-offset: 3px;
   }
   .on-dark :focus-visible,
   [data-tone="dark"] :focus-visible {
-    outline-color: var(--color-bronze-light);
+    outline-color: var(--color-blush);
   }
   img,
   svg {
@@ -84,61 +99,83 @@
 }
 
 /* ------------------------------------------------------------ type scale -- */
-@utility display-xl {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.9rem, 1rem + 6vw, 8.25rem);
-  line-height: 0.9;
-  letter-spacing: -0.025em;
+/* Monumental uppercase: the hero and a few chapter titles only. */
+@utility display-hero {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(3.25rem, 0.6rem + 11vw, 12.5rem);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
 }
+/* Chapter titles: big, tight, uppercase. */
+@utility display-xl {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(2.75rem, 0.8rem + 7.5vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+/* Sentence-case statements. */
 @utility display-l {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 1.4rem + 4.6vw, 6.5rem);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 1rem + 4.4vw, 5.5rem);
   line-height: 0.95;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
 }
 @utility display-m {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.1rem, 1.35rem + 2.9vw, 4.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.85rem, 1.1rem + 2.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 @utility display-s {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.6rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.45rem, 1.15rem + 1.1vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 @utility title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(1.35rem, 1.2rem + 0.55vw, 1.75rem);
-  line-height: 1.2;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.3rem);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
 }
 @utility lead {
-  font-size: clamp(1.075rem, 0.98rem + 0.42vw, 1.35rem);
-  line-height: 1.6;
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.3rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
 }
 @utility eyebrow {
   font-family: var(--font-sans);
   font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.4;
 }
 @utility meta {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
-  letter-spacing: 0.02em;
   line-height: 1.5;
 }
+/* Catalogue index "(01)" and model numbers. */
+@utility index {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
 @utility numeral {
-  font-family: var(--font-serif);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------------------------------------------------------------- layout -- */
@@ -154,11 +191,11 @@
 @utility section-tight {
   padding-block: var(--section-y-tight);
 }
-/* 12-column editorial grid. Mobile collapses to 4 columns. */
+/* 12-column grid. Mobile collapses to 4 columns. */
 @utility grid-editorial {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  column-gap: clamp(0.75rem, 0.4rem + 1.4vw, 1.5rem);
   @media (width >= 48rem) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
@@ -166,10 +203,10 @@
 @utility hairline {
   height: 1px;
   background: currentColor;
-  opacity: 0.18;
+  opacity: 0.16;
 }
 @utility measure {
-  max-width: 38rem;
+  max-width: 34rem;
 }
 
 /* ------------------------------------------------------------ components -- */
@@ -207,11 +244,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    min-height: 3.25rem;
-    padding: 0.9rem 1.6rem;
+    min-height: 3rem;
+    padding: 0.85rem 1.5rem;
     font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     line-height: 1.2;
     border: 1px solid currentColor;
@@ -252,17 +289,17 @@
     display: none;
   }
 
-  /* Solid dark → hover fills bronze-light from below */
+  /* Primary: oxblood → hover fills near-black from below */
   .btn-solid {
-    background: var(--color-charcoal);
-    color: var(--color-gallery);
-    border-color: var(--color-charcoal);
+    background: var(--color-oxblood);
+    color: var(--color-bone);
+    border-color: var(--color-oxblood);
   }
   .btn-solid::before {
-    background: var(--color-walnut);
+    background: var(--color-ink);
   }
   .btn-solid:hover {
-    border-color: var(--color-walnut);
+    border-color: var(--color-ink);
   }
   /* Outline on light */
   .btn-outline {
@@ -284,7 +321,7 @@
     border-color: var(--color-ivory);
   }
   .btn-light::before {
-    background: var(--color-bronze-light);
+    background: var(--color-blush);
   }
   /* Outline on dark */
   .btn-ghost {
@@ -304,15 +341,15 @@
   .plate {
     position: relative;
     overflow: hidden;
-    background: var(--color-parchment);
+    background: var(--color-sand);
     isolation: isolate;
   }
   .plate-media {
-    transition: transform 1.4s var(--ease-craft);
+    transition: transform 1.6s var(--ease-craft);
   }
   .group:hover .plate-zoom .plate-media,
   .group:focus-visible .plate-zoom .plate-media {
-    transform: scale(1.035);
+    transform: scale(1.045);
   }
 
   /* Architectural drawings: true hairlines at any scale. */
@@ -329,9 +366,11 @@
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.5rem 1rem;
-    font-size: 0.8125rem;
-    letter-spacing: 0.02em;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     border: 1px solid color-mix(in srgb, var(--color-charcoal) 18%, transparent);
     color: var(--color-charcoal);
     transition:
@@ -345,19 +384,19 @@
   }
   .chip[aria-pressed="true"],
   .chip[aria-current="page"] {
-    background: var(--color-charcoal);
-    border-color: var(--color-charcoal);
-    color: var(--color-gallery);
+    background: var(--color-oxblood);
+    border-color: var(--color-oxblood);
+    color: var(--color-bone);
   }
 
   /* Form fields */
   .field-label {
     display: block;
     font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-stone-ink);
+    color: var(--color-graphite);
     margin-bottom: 0.5rem;
   }
   .field {
@@ -382,7 +421,7 @@
   }
   select.field {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2324201c'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23171716'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.25rem center;
     padding-right: 1.75rem;
@@ -444,52 +483,6 @@ body:has(#main > div > [data-tone="dark"]:first-child) .site-header:not([data-sc
 }
 .site-header[data-scrolled="true"][data-on-dark="true"] {
   --hdr-bg: color-mix(in srgb, var(--color-ebony) 90%, transparent);
-}
-
-/* ------------------------------------------------------------ hero door -- */
-.threshold {
-  perspective: 1800px;
-  perspective-origin: 50% 45%;
-}
-.threshold-leaf {
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  will-change: transform;
-}
-.threshold-leaf[data-side="left"] {
-  transform-origin: 0% 50%;
-  animation: leaf-open-left 2.6s var(--ease-craft) 0.5s both;
-}
-.threshold-leaf[data-side="right"] {
-  transform-origin: 100% 50%;
-  animation: leaf-open-right 2.6s var(--ease-craft) 0.5s both;
-}
-@keyframes leaf-open-left {
-  from {
-    transform: rotateY(0deg);
-  }
-  to {
-    transform: rotateY(13deg);
-  }
-}
-@keyframes leaf-open-right {
-  from {
-    transform: rotateY(0deg);
-  }
-  to {
-    transform: rotateY(-13deg);
-  }
-}
-.threshold-light {
-  animation: light-bloom 2.8s var(--ease-craft) 0.6s both;
-}
-@keyframes light-bloom {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 /* Headline line reveal — pure CSS so the LCP text paints without waiting for JS. */
@@ -608,4 +601,42 @@ html.motion [data-reveal="mask"] {
 }
 .rail::-webkit-scrollbar {
   display: none;
+}
+
+/* ------------------------------------------------------------ home hero -- */
+/* Image opens from a narrow aperture while settling from a slight zoom. CSS only (LCP-safe). */
+.hero-media {
+  animation: hero-aperture 2.4s var(--ease-craft) 0.1s both;
+}
+.hero-media img {
+  animation: hero-settle 3.2s var(--ease-craft) both;
+}
+@keyframes hero-aperture {
+  from {
+    clip-path: inset(22% 34% 22% 34%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.22);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.hero-fade {
+  animation: fade-in 1.2s var(--ease-craft) both;
+  animation-delay: var(--d, 0.8s);
+}
+
+/* Image-mask reveal for chapter photographs (scroll-triggered via data-reveal="mask"). */
+html.motion [data-reveal="mask"] .plate-media {
+  transform: scale(1.12);
+  transition: transform 1.8s var(--ease-craft);
+}
+html.motion [data-reveal="mask"][data-revealed] .plate-media {
+  transform: scale(1);
 }

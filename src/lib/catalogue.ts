@@ -10,16 +10,29 @@ import type { Category, CategorySlug, Product, Subcategory } from "@/types/catal
 const isPublished = <T extends { publication: string }>(x: T) => x.publication === "published";
 
 export function getCategories(): Category[] {
-  return categories.filter(isPublished).map((c) => ({ ...c, subcategories: c.subcategories.filter(isPublished) }));
+  return categories
+    .filter(isPublished)
+    .map((c) => ({ ...c, subcategories: c.subcategories.filter(isPublished), styles: c.styles?.filter(isPublished) }));
 }
 
 export function getCategory(slug: string): Category | undefined {
   return getCategories().find((c) => c.slug === slug);
 }
 
+/**
+ * A product is listed when its category is published and every facet it carries is published.
+ * Unpublished facets are stripped rather than leaked; a product left with no facet at all is hidden.
+ */
 export function getProducts(): Product[] {
-  const published = new Set(getCategories().flatMap((c) => c.subcategories.map((s) => `${c.slug}/${s.slug}`)));
-  return products.filter((p) => isPublished(p) && published.has(`${p.category}/${p.subcategory}`));
+  const cats = new Map(getCategories().map((c) => [c.slug, c]));
+  return products.flatMap((p) => {
+    const c = cats.get(p.category);
+    if (!c || !isPublished(p)) return [];
+    if (p.subcategory !== null && !c.subcategories.some((s) => s.slug === p.subcategory)) return [];
+    const styles = p.styles.filter((s) => c.styles?.some((x) => x.slug === s));
+    if (p.subcategory === null && styles.length === 0) return [];
+    return [{ ...p, styles }];
+  });
 }
 
 export function getProduct(slug: string): Product | undefined {
@@ -38,8 +51,12 @@ export function getModelProducts(): Product[] {
   return getProducts().filter((p) => p.kind === "model");
 }
 
-export function getSubcategory(category: Category, slug: string): Subcategory | undefined {
-  return category.subcategories.find((s) => s.slug === slug);
+export function getSubcategory(category: Category, slug: string | null): Subcategory | undefined {
+  return slug === null ? undefined : category.subcategories.find((s) => s.slug === slug);
+}
+
+export function getStyles(category: Category, slugs: string[]): Subcategory[] {
+  return (category.styles ?? []).filter((s) => slugs.includes(s.slug));
 }
 
 /** Explicit related products first, then same subcategory, then same category. Max `limit`. */
@@ -50,7 +67,8 @@ export function getRelatedProducts(product: Product, limit = 3): Product[] {
     if (p && !picked.some((x) => x.slug === p.slug) && picked.length < limit) picked.push(p);
   };
   product.related.forEach((slug) => add(all.find((p) => p.slug === slug)));
-  all.filter((p) => p.subcategory === product.subcategory && p.category === product.category).forEach(add);
+  all.filter((p) => p.category === product.category && p.subcategory !== null && p.subcategory === product.subcategory).forEach(add);
+  all.filter((p) => p.category === product.category && p.styles.some((s) => product.styles.includes(s))).forEach(add);
   all.filter((p) => p.category === product.category).forEach(add);
   return picked;
 }

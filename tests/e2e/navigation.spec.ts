@@ -2,12 +2,10 @@ import { expect, test } from "@playwright/test";
 
 const NAV = [
   ["Collections", "/collections"],
-  ["Projects", "/projects"],
-  ["Bespoke", "/bespoke"],
-  ["Materials", "/materials"],
+  ["Doors", "/collections/doors"],
+  ["Sofas", "/collections/sofas"],
   ["About", "/about"],
-  ["Journal", "/journal"],
-  ["Contact", "/contact"],
+  ["Enquire", "/contact"],
 ] as const;
 
 test.describe("primary navigation", () => {
@@ -40,8 +38,8 @@ test.describe("primary navigation", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#main")).not.toHaveAttribute("inert", "");
     await toggle.click();
-    await menu.getByRole("link", { name: /Bespoke/ }).click();
-    await expect(page).toHaveURL(/\/bespoke$/);
+    await menu.getByRole("link", { name: /^About/ }).click();
+    await expect(page).toHaveURL(/\/about$/);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -63,7 +61,7 @@ test.describe("primary navigation", () => {
 test("no internal link leads to a missing page", async ({ page, request, isMobile }) => {
   test.skip(isMobile, "crawl once");
   test.setTimeout(240_000);
-  const seeds = ["/", "/collections", "/collections/doors", "/products/double-entrance-door", "/projects", "/journal", "/about", "/bespoke", "/materials", "/contact"];
+  const seeds = ["/", "/collections", "/collections/doors", "/products/double-entrance-door", "/collections/sofas", "/journal", "/credits", "/about", "/bespoke", "/materials", "/contact"];
   const found = new Set<string>();
   for (const s of seeds) {
     await page.goto(s);

@@ -4,13 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Plate } from "@/components/ui/Plate";
-import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
-import { AccentHeadline } from "@/components/collections/AccentHeadline";
-import { CategoryListing, CategoryListingFallback } from "@/components/collections/CategoryListing";
+import { CategoryGallery } from "@/components/collections/CategoryGallery";
+import { CategoryListing, CategoryListingFallback, type Facet } from "@/components/collections/CategoryListing";
 import { categoryHref, getCategories, getCategory, getProductsByCategory } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
+import type { Category } from "@/types/catalogue";
+import type { AssetId } from "@/data/assets";
+import { cn } from "@/lib/cn";
 
 interface Params {
   params: Promise<{ category: string }>;
@@ -29,189 +31,232 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return pageMetadata({ title: category.seo.title, description: category.seo.description, path: categoryHref(category.slug) });
 }
 
+/** One photograph per door style for the doors page's style strip. */
+const DOOR_STYLE_MEDIA: Record<string, AssetId> = {
+  modern: "door-double",
+  traditional: "door-heritage",
+  carved: "door-carved",
+  geometric: "door-geometric",
+  panel: "door-panel",
+  "double-entrance": "door-double-carved",
+  flush: "door-flush",
+  decorative: "door-lotus",
+};
+
 export default async function CategoryPage({ params }: Params) {
   const { category: slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
 
   const products = getProductsByCategory(category.slug);
-  const subOptions = category.subcategories.map((s) => ({ slug: s.slug, name: s.name }));
-  const listedSubs = category.subcategories.filter((s) => products.some((p) => p.subcategory === s.slug));
-  const others = getCategories().filter((c) => c.slug !== category.slug);
   const path = categoryHref(category.slug);
+  const facets: Facet[] = [
+    { param: "sub", label: category.rangeLabel, options: category.subcategories.map(({ slug, name }) => ({ slug, name })) },
+    ...(category.styles?.length ? [{ param: "style" as const, label: category.stylesLabel ?? "Style", options: category.styles.map(({ slug, name }) => ({ slug, name })) }] : []),
+  ];
+  const all = getCategories();
+  const position = all.findIndex((c) => c.slug === category.slug);
+  const next = all[(position + 1) % all.length]!;
 
   return (
     <>
-      {/* 01 — Hero ------------------------------------------------------------ */}
-      <section aria-labelledby="category-title" className="relative overflow-hidden bg-ivory pb-[var(--section-y-tight)] pt-[calc(var(--header-h)+clamp(2rem,1rem+4vw,5rem))]">
-        <span
-          aria-hidden="true"
-          className="numeral pointer-events-none absolute -right-[0.06em] top-[calc(var(--header-h)-0.12em)] select-none text-[clamp(14rem,8rem+30vw,38rem)] leading-none text-parchment/70 lg:right-[38%]"
-        >
-          {category.letter}
-        </span>
-        <div className="shell relative">
-          <Breadcrumbs items={[{ label: "Collections", href: "/collections" }, { label: category.navLabel, href: path }]} />
-          <div className="grid-editorial mt-10 gap-y-12 md:mt-14">
-            <div className="col-span-4 md:col-span-7 lg:col-span-6">
-              <SectionLabel index={category.letter} className="text-walnut">
-                Collection {category.letter}
-              </SectionLabel>
-              <h1 id="category-title" className="display-l mt-6">
-                {category.name}
-              </h1>
-              <p className="display-s mt-6 max-w-[30rem] text-stone-ink" data-reveal="up">
-                <AccentHeadline text={category.headline} />
-              </p>
-              <p className="lead measure mt-8">{category.intro}</p>
-              <div className="mt-10 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-                <a href="#catalogue" className="btn btn-solid">
-                  View the designs
-                  <ArrowRight className="size-4 rotate-90" strokeWidth={1.25} aria-hidden="true" />
-                </a>
-                <EnquiryButton request={{ context: "category", categoryName: category.name, path }} variant="outline" label="Ask about this collection" />
-              </div>
-            </div>
-            <div className="col-span-4 md:col-span-5 md:col-start-8 lg:col-start-8">
-              <Plate media={category.hero} aspect="aspect-[4/5]" sizes="(min-width: 768px) 40vw, 100vw" priority />
-              <p className="meta mt-4 flex items-center justify-between text-stone-ink">
-                <span>
-                  Collection <span className="numeral text-charcoal">{category.letter}</span> · {category.navLabel}
-                </span>
-                <span>
-                  <span className="numeral text-charcoal">{products.length}</span> {products.length === 1 ? "design" : "designs"}
-                </span>
-              </p>
-            </div>
-          </div>
+      <CategoryHero category={category} count={products.length} path={path} />
 
-          <div className="grid-editorial mt-[clamp(3.5rem,2rem+5vw,7rem)] gap-y-8 border-t border-charcoal/15 pt-10">
-            <p className="eyebrow col-span-4 text-walnut md:col-span-3">Our approach</p>
-            {category.body.map((para, i) => (
-              <p key={i} className="col-span-4 text-[1.0625rem] leading-[1.8] text-charcoal md:col-span-4" data-reveal="up" data-reveal-delay={String(i * 0.1)}>
-                {para}
-              </p>
-            ))}
-          </div>
+      {/* Gallery ------------------------------------------------------------------- */}
+      <section aria-label={`${category.name} gallery`} className="section-tight">
+        <div className="shell">
+          <CategoryGallery images={category.gallery} offset={position * 2} label={`${category.name} photographs`} />
         </div>
       </section>
 
-      {/* 02 — Catalogue ------------------------------------------------------- */}
-      <section id="catalogue" aria-labelledby="catalogue-title" className="section scroll-mt-[var(--header-h)] bg-gallery">
+      {category.slug === "doors" && <DoorIndex category={category} path={path} />}
+
+      {/* Catalogue ------------------------------------------------------------------- */}
+      <section id="catalogue" aria-labelledby="catalogue-title" className="scroll-mt-[var(--header-h)] pb-[var(--section-y-tight)] pt-[var(--section-y-tight)]">
         <div className="shell">
-          <div className="grid-editorial mb-12 gap-y-6 md:mb-16">
-            <div className="col-span-4 md:col-span-7">
-              <SectionLabel index="01" className="text-walnut">
-                The catalogue
-              </SectionLabel>
-              <h2 id="catalogue-title" className="display-m mt-5">
-                {category.navLabel}, <em className="italic text-walnut">in detail.</em>
-              </h2>
-            </div>
-            <p className="col-span-4 self-end text-[0.9375rem] leading-relaxed text-stone-ink md:col-span-4 md:col-start-9">
-              Every design is made to order. Choose a starting point, then refine the size, finish and hardware with us.
-            </p>
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-t border-ink/15 pt-6">
+            <h2 id="catalogue-title" className="display-m">
+              The {category.name.toLowerCase()} catalogue
+            </h2>
+            <EnquiryButton request={{ context: "category", categoryName: category.name, path }} variant="text" label="Ask about this collection" />
           </div>
-          <Suspense fallback={<CategoryListingFallback products={products} subcategories={subOptions} />}>
-            <CategoryListing products={products} subcategories={subOptions} categoryName={category.navLabel} />
+          <Suspense fallback={<CategoryListingFallback products={products} facets={facets} />}>
+            <CategoryListing products={products} facets={facets} categoryName={category.name} path={path} />
           </Suspense>
         </div>
       </section>
 
-      {/* 03 — What each covers ------------------------------------------------ */}
-      {listedSubs.length > 1 && (
-        <section aria-labelledby="overview-title" className="section bg-parchment">
-          <div className="shell grid-editorial gap-y-12">
-            <div className="col-span-4 md:col-span-4">
-              <div className="md:sticky md:top-[calc(var(--header-h)+2rem)]">
-                <SectionLabel index="02" className="text-walnut">
-                  The range
-                </SectionLabel>
-                <h2 id="overview-title" className="display-m mt-5">
-                  What each <em className="italic text-walnut">covers.</em>
-                </h2>
-                <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-stone-ink">A short guide to the families within {category.navLabel.toLowerCase()}. Select one to filter the catalogue.</p>
-              </div>
+      {/* Next collection ------------------------------------------------------------- */}
+      <section data-tone="dark" aria-labelledby="next-title" className="relative isolate overflow-hidden bg-ink text-bone">
+        <Link href={categoryHref(next.slug)} className="group block">
+          <div className="absolute inset-0 -z-10">
+            <Plate media={next.hero} fill sizes="100vw" hideLabel zoom />
+            <div aria-hidden="true" className="absolute inset-0 bg-ink/50 transition-colors duration-700 group-hover:bg-ink/35" />
+          </div>
+          <div className="shell flex min-h-[min(70svh,40rem)] flex-col justify-between py-[clamp(1.5rem,1rem+2vw,3rem)]">
+            <p className="index text-bone/80">(Next collection — {next.index})</p>
+            <div className="flex items-end justify-between gap-6">
+              <h2 id="next-title" className="display-xl">
+                {next.name}
+              </h2>
+              <span className="mb-[0.5em] grid size-12 shrink-0 place-items-center border border-bone/50 transition-colors duration-500 group-hover:bg-bone group-hover:text-ink">
+                <ArrowRight className="size-4" strokeWidth={1.25} aria-hidden="true" />
+              </span>
             </div>
-            <ol className="col-span-4 border-t border-charcoal/20 md:col-span-7 md:col-start-6">
-              {listedSubs.map((s, i) => {
-                const n = products.filter((p) => p.subcategory === s.slug).length;
-                return (
-                  <li key={s.slug} className="border-b border-charcoal/20">
-                    <Link href={`${path}?sub=${s.slug}#catalogue`} className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 py-6 md:grid-cols-[3.5rem_1fr_auto] md:py-7">
-                      <span className="numeral text-[0.95rem] text-stone-ink">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="min-w-0">
-                        <span className="title block transition-colors duration-500 group-hover:text-walnut">{s.name}</span>
-                        <span className="mt-1.5 block text-[0.9375rem] leading-relaxed text-stone-ink">{s.summary}</span>
-                      </span>
-                      <span className="meta flex items-center gap-3 text-stone-ink">
-                        <span className="hidden xs:inline">
-                          <span className="numeral text-charcoal">{n}</span> {n === 1 ? "design" : "designs"}
-                        </span>
-                        <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.25} aria-hidden="true" />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
           </div>
-        </section>
-      )}
+        </Link>
+      </section>
+    </>
+  );
+}
 
-      {/* 04 — Enquiry band ---------------------------------------------------- */}
-      <section data-tone="dark" aria-labelledby="category-cta" className="on-dark section-tight relative isolate overflow-hidden bg-ebony text-ivory">
-        <Plate media="material-ebony" fill sizes="100vw" drawing={false} hideLabel className="-z-10 opacity-40" />
-        <div className="shell grid-editorial items-end gap-y-10">
-          <div className="col-span-4 md:col-span-7">
-            <p className="eyebrow text-bronze-light">Made to order</p>
-            <h2 id="category-cta" className="display-m mt-5">
-              Tell us about the space. <em className="italic text-bronze-light">We will draw the rest.</em>
-            </h2>
+/* Hero ------------------------------------------------------------------------------------ */
+function CategoryHero({ category, count, path }: { category: Category; count: number; path: string }) {
+  const crumbs = [{ label: "Collections", href: "/collections" }, { label: category.name, href: path }];
+  const meta = (
+    <p className="index flex gap-4 opacity-80">
+      <span>({category.index})</span>
+      <span>
+        {String(count).padStart(2, "0")} {count === 1 ? "design" : "designs"}
+      </span>
+    </p>
+  );
+
+  // Sofas: both worlds, side by side and equal.
+  if (category.slug === "sofas") {
+    const sides = [
+      { name: "Modern", href: `${path}?sub=modern#catalogue`, media: category.hero },
+      { name: "Traditional", href: `${path}?sub=traditional#catalogue`, media: category.heroSecond ?? category.hero },
+    ];
+    return (
+      <section data-tone="dark" aria-labelledby="category-title" className="relative bg-ink pt-[calc(var(--header-h)+0.5rem)] text-bone">
+        <div className="shell pb-3">
+          <Breadcrumbs items={crumbs} tone="dark" />
+        </div>
+        <div className="grid h-[calc(100svh-var(--header-h)-2.75rem)] min-h-[34rem] grid-rows-2 md:grid-cols-2 md:grid-rows-1">
+          {sides.map((s, i) => (
+            <Link key={s.name} href={s.href} className="group relative block overflow-hidden">
+              <Plate media={s.media} fill sizes="(min-width: 768px) 50vw, 100vw" priority={i === 0} zoom />
+              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,23,22,.35),rgba(23,23,22,0)_30%,rgba(23,23,22,0)_60%,rgba(23,23,22,.6))]" />
+              <span className={cn("eyebrow absolute right-[clamp(1rem,0.6rem+1.2vw,2rem)] flex items-center gap-2 bg-ink/45 px-2.5 py-1.5 backdrop-blur-sm", "top-4")}>
+                {s.name}
+                <ArrowUpRight className="size-3.5" strokeWidth={1.25} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 pb-[clamp(1rem,0.6rem+1.2vw,2rem)]">
+          <div className="shell">
+            {meta}
+            <h1 id="category-title" className="display-xl mt-3">
+              {category.name}
+            </h1>
           </div>
-          <div className="col-span-4 md:col-span-4 md:col-start-9">
-            <p className="text-[0.9375rem] leading-relaxed text-mist">
-              Send a photograph, a sketch or your measurements on WhatsApp. We will talk through design, materials and finishes for your {category.navLabel.toLowerCase()}.
-            </p>
-            <EnquiryButton className="mt-8 w-full xs:w-auto" request={{ context: "category", categoryName: category.name, path }} variant="light" />
+        </div>
+        <p className="sr-only">{category.intro}</p>
+      </section>
+    );
+  }
+
+  const full = Number(category.index) % 2 === 1;
+  if (full) {
+    return (
+      <section data-tone="dark" aria-labelledby="category-title" className="relative isolate h-[92svh] min-h-[34rem] overflow-hidden bg-ink text-bone">
+        <div className="absolute inset-0 -z-10">
+          <Plate media={category.hero} fill sizes="100vw" priority parallax={0.12} />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,23,22,.45),rgba(23,23,22,0)_30%,rgba(23,23,22,0)_50%,rgba(23,23,22,.7))]" />
+        </div>
+        <div className="shell flex h-full flex-col justify-between pb-[clamp(1.5rem,1rem+2vw,3rem)] pt-[calc(var(--header-h)+1rem)]">
+          <Breadcrumbs items={crumbs} tone="dark" />
+          <div className="grid-editorial items-end gap-y-6">
+            <div className="col-span-4 md:col-span-8">
+              {meta}
+              <h1 id="category-title" className="display-xl mt-3">
+                {category.name}
+              </h1>
+            </div>
+            <div className="col-span-4 md:col-span-4">
+              <p className="max-w-sm text-[0.9375rem] leading-relaxed text-bone/85">{category.intro}</p>
+              <a href="#catalogue" className="eyebrow mt-4 inline-flex min-h-11 items-center gap-2">
+                <span className="link-line">View the designs</span>
+                <ArrowRight className="size-3.5 rotate-90" strokeWidth={1.25} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
+    );
+  }
 
-      {/* 05 — Other collections ----------------------------------------------- */}
-      <section aria-labelledby="other-title" className="section bg-ivory">
-        <div className="shell">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <SectionLabel index="03" className="text-walnut">
-                Continue
-              </SectionLabel>
-              <h2 id="other-title" className="display-s mt-4">
-                Other collections
-              </h2>
-            </div>
-            <Link href="/collections" className="eyebrow link-line inline-flex min-h-11 items-center">
-              All collections
-            </Link>
+  return (
+    <section aria-labelledby="category-title" className="pt-[calc(var(--header-h)+1rem)]">
+      <div className="shell">
+        <Breadcrumbs items={crumbs} />
+        <div className="grid-editorial mt-8 items-end gap-y-8">
+          <div className="col-span-4 md:col-span-5 md:pb-2">
+            <div className="text-oxblood">{meta}</div>
+            <h1 id="category-title" className="display-xl mt-3 break-words">
+              {category.name}
+            </h1>
+            <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-graphite">{category.intro}</p>
+            <a href="#catalogue" className="eyebrow mt-4 inline-flex min-h-11 items-center gap-2">
+              <span className="link-line">View the designs</span>
+              <ArrowRight className="size-3.5 rotate-90" strokeWidth={1.25} aria-hidden="true" />
+            </a>
           </div>
-          <ul className="rail -mx-[var(--gutter)] mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] pb-2 [scroll-padding-inline:var(--gutter)] md:mx-0 md:grid md:grid-cols-5 md:gap-[clamp(1rem,0.6rem+1.6vw,2rem)] md:overflow-visible md:px-0">
-            {others.map((c) => (
-              <li key={c.slug} className="w-[62vw] max-w-[16rem] shrink-0 snap-start md:w-auto md:max-w-none">
-                <Link href={categoryHref(c.slug)} className="group block">
-                  <Plate media={c.hero} aspect="aspect-[3/4]" sizes="(min-width: 768px) 18vw, 62vw" zoom hideLabel />
-                  <p className="mt-4 flex items-baseline gap-3">
-                    <span className="numeral text-[1.25rem] text-walnut">{c.letter}</span>
-                    <span className="title text-[1.2rem] leading-snug">
-                      <span className="link-reveal">{c.navLabel}</span>
-                    </span>
-                  </p>
-                  <p className="meta mt-1 text-stone-ink">{c.headline}</p>
+          <div className={cn("col-span-4 md:col-span-7 md:col-start-6")}>
+            <Plate media={category.hero} aspect="aspect-[4/5] md:aspect-[6/5]" sizes="(min-width: 768px) 58vw, 100vw" priority />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Doors: browse by style (photographs) and by construction (nine types) ------------------------ */
+function DoorIndex({ category, path }: { category: Category; path: string }) {
+  const styles = category.styles ?? [];
+  return (
+    <section aria-labelledby="door-index-title" data-tone="dark" className="on-dark bg-ink py-[var(--section-y-tight)] text-bone">
+      <div className="shell">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="door-index-title" className="display-m">
+            Browse by style
+          </h2>
+          <p className="index text-ash">({String(styles.length).padStart(2, "0")} styles)</p>
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-x-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] gap-y-8 sm:grid-cols-4">
+          {styles.map((s, i) => (
+            <li key={s.slug} className={cn(i % 2 === 1 && "sm:translate-y-10")}>
+              <Link href={`${path}?style=${s.slug}#catalogue`} className="group block">
+                <Plate media={DOOR_STYLE_MEDIA[s.slug] ?? "door-hero-portrait"} aspect="aspect-[3/5]" sizes="(min-width: 640px) 24vw, 48vw" zoom hideLabel />
+                <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-bone/15 pt-2.5">
+                  <h3 className="title">{s.name}</h3>
+                  <span className="index text-ash">({String(i + 1).padStart(2, "0")})</span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-[clamp(4rem,3rem+4vw,7rem)] grid-editorial gap-y-6">
+          <h2 className="display-m col-span-4 md:col-span-4">By construction</h2>
+          <ol className="col-span-4 border-t border-bone/15 md:col-span-8">
+            {category.subcategories.map((t, i) => (
+              <li key={t.slug} className="border-b border-bone/15">
+                <Link href={`${path}?sub=${t.slug}#catalogue`} className="group grid grid-cols-[2.75rem_1fr_auto] items-baseline gap-x-4 py-4">
+                  <span className="index text-ash">({String(i + 1).padStart(2, "0")})</span>
+                  <span className="min-w-0">
+                    <span className="block text-[clamp(1.25rem,1rem+1vw,1.9rem)] font-medium uppercase tracking-[-0.035em] transition-colors duration-500 group-hover:text-blush">{t.name}</span>
+                    <span className="meta block text-ash">{t.summary}</span>
+                  </span>
+                  <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.25} aria-hidden="true" />
                 </Link>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

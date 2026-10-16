@@ -40,7 +40,11 @@ export function MotionOrchestrator() {
           const delay = Number(el.dataset.revealDelay ?? 0);
           const trigger = { trigger: el, start: "top 90%", once: true };
           if (type === "mask") {
-            gsap.fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.out", delay, scrollTrigger: trigger });
+            gsap.fromTo(
+              el,
+              { clipPath: "inset(100% 0% 0% 0%)" },
+              { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.out", delay, scrollTrigger: trigger, onStart: () => void (el.dataset.revealed = "1") },
+            );
           } else {
             gsap.fromTo(
               el,
@@ -64,6 +68,7 @@ export function MotionOrchestrator() {
       const observer = new MutationObserver(() => {
         main.querySelectorAll<HTMLElement>("[data-reveal]:not([data-reveal-bound])").forEach((el) => {
           el.dataset.revealBound = "1";
+          el.dataset.revealed = "1";
           gsap.set(el, { opacity: 1, clipPath: "none" });
         });
       });

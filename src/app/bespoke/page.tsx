@@ -5,9 +5,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import { ProcessSteps } from "@/components/editorial/ProcessSteps";
-import { ProjectCard } from "@/components/projects/ProjectCard";
 import { getCategories, categoryHref } from "@/lib/catalogue";
-import { getProjects } from "@/lib/content";
 import type { AssetId } from "@/data/assets";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
@@ -49,7 +47,6 @@ const CREATE_LAYOUT = [
 
 export default function BespokePage() {
   const categories = getCategories();
-  const projects = getProjects().slice(0, 2);
 
   return (
     <>
@@ -122,12 +119,12 @@ export default function BespokePage() {
                 <Link href={categoryHref(c.slug)} className="group block">
                   <Plate media={c.hero} aspect={l.aspect} sizes="(min-width: 768px) 30vw, 100vw" zoom />
                   <div className="mt-5 flex items-baseline gap-4">
-                    <span className="numeral text-[1.1rem] text-walnut">{c.letter}</span>
+                    <span className="numeral text-[1.1rem] text-walnut">{c.index}</span>
                     <h3 className="title">
                       <span className="link-reveal">{c.name}</span>
                     </h3>
                   </div>
-                  <p className="mt-3 pl-8 text-[0.9375rem] text-stone-ink">{c.headline}</p>
+                  <p className="mt-3 pl-8 text-[0.9375rem] text-stone-ink">{c.intro}</p>
                 </Link>
               </li>
             );
@@ -214,37 +211,6 @@ export default function BespokePage() {
         </div>
       </section>
 
-      {/* 6 — Selected projects */}
-      {projects.length > 0 && (
-        <section aria-labelledby="projects-title" className="section shell">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <SectionLabel index="05" className="text-walnut">
-                Selected projects
-              </SectionLabel>
-              <h2 id="projects-title" className="display-m mt-6" data-reveal="up">
-                How the work <em className="text-walnut">will be shown.</em>
-              </h2>
-            </div>
-            <p className="meta max-w-sm text-stone-ink">Project documentation in progress — these are sample layouts, not completed commissions.</p>
-          </div>
-          <div className="grid-editorial mt-14 gap-y-14 md:mt-20">
-            {projects.map((p, i) => (
-              <ProjectCard
-                key={p.slug}
-                project={p}
-                aspect={i === 0 ? "aspect-[3/2]" : "aspect-[4/5]"}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className={i === 0 ? "col-span-4 md:col-span-7" : "col-span-4 md:col-span-4 md:col-start-9 md:mt-32"}
-              />
-            ))}
-          </div>
-          <Link href="/projects" className="link-line eyebrow mt-14 inline-flex min-h-11 items-center gap-2">
-            All projects
-            <ArrowRight className="size-3.5" strokeWidth={1.25} aria-hidden="true" />
-          </Link>
-        </section>
-      )}
 
       {/* 7 — Customisation */}
       <section aria-labelledby="custom-title" className="section bg-gallery">

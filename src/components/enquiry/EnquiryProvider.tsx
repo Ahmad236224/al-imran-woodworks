@@ -93,6 +93,7 @@ function EnquirySheet({ request, onClosed }: { request: EnquiryRequest | null; o
         productName: request.productName,
         modelNumber: request.modelNumber,
         categoryName: request.categoryName,
+        attributes: request.attributes,
         projectTitle: request.projectTitle,
         finish: finishOther.trim() || finish,
         dimensions: [size, sizeDetail.trim()].filter(Boolean).join(" — "),

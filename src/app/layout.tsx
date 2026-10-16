@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -10,17 +10,15 @@ import { business, seoDefaults, siteUrl } from "@/config/site";
 import { motionBootScript } from "@/lib/gsap";
 import { organizationSchema } from "@/lib/seo";
 
-const display = Instrument_Serif({
+const sans = Geist({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-display",
+  variable: "--font-geist",
   display: "swap",
 });
 
-const body = Manrope({
+const mono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -35,19 +33,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#16110e",
+  themeColor: "#171716",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
       </head>
       <body>
-        <a href="#main" className="eyebrow fixed left-4 top-4 z-[60] -translate-y-24 bg-charcoal px-5 py-3 text-ivory transition-transform focus:translate-y-0">
+        <a href="#main" className="eyebrow fixed left-4 top-4 z-[60] -translate-y-24 bg-ink px-5 py-3 text-bone transition-transform focus:translate-y-0">
           Skip to content
         </a>
         <EnquiryProvider>

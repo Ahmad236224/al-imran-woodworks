@@ -16,6 +16,8 @@ test.describe("WhatsApp enquiry — number pending", () => {
     await sheet.getByText("Preview message").click();
     const preview = sheet.getByTestId("enquiry-preview");
     await expect(preview).toContainText("Al-Imran Wood Works Fiber Door DM-721");
+    await expect(preview).toContainText("Category: Doors");
+    await expect(preview).toContainText("Type: Fiber");
     await expect(preview).toContainText("Preferred finish:");
     await expect(preview).toContainText("Quantity: 2");
     await expect(preview).toContainText("Project city: Lahore");
@@ -31,13 +33,14 @@ test.describe("WhatsApp enquiry — number pending", () => {
   });
 
   test("category and general entry points open with the right context", async ({ page }) => {
-    await page.goto("/collections/kitchens");
+    await page.goto("/collections/kitchen-cabinets");
     await page.getByRole("button", { name: /Ask about this collection/i }).click();
-    await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toHaveText("Kitchens & Cabinetry");
+    await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toHaveText("Kitchen Cabinets");
     await page.keyboard.press("Escape");
 
     await page.goto("/");
-    await page.getByRole("button", { name: /Discuss Your Project/i }).click();
+    await page.locator("#contact-title").scrollIntoViewIfNeeded();
+    await page.locator("section[aria-labelledby='contact-title']").getByRole("button", { name: /Enquire on WhatsApp/i }).click();
     await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toHaveText("Your project");
   });
 

@@ -1,210 +1,95 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Plate } from "@/components/ui/Plate";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SectionLabel } from "@/components/ui/SectionLabel";
-import { CollectionIndex } from "@/components/editorial/CollectionIndex";
-import { ProcessSteps } from "@/components/editorial/ProcessSteps";
-import { SocialLinks } from "@/components/editorial/SocialLinks";
-import { ClosingCta } from "@/components/editorial/ClosingCta";
+import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import { business } from "@/config/site";
+import { categoryHref, getCategories } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "About",
-  description:
-    "Al-Imran Wood Works makes architectural doors, kitchens, wardrobes, furniture and interior woodwork. Our principles: proportion, material honesty, the threshold and work made to fit.",
+  description: "Al-Imran Wood Works, Lahore — doors, kitchen cabinets, wardrobes, beds, sofas, dewan, study tables, tables and LCD cabinets, made to order.",
   path: "/about",
 });
 
-const PRINCIPLES = [
-  {
-    numeral: "i",
-    title: "Proportion",
-    text: "A door, a cabinet or a wall of panelling is judged first by its proportions — its height against its width, the rhythm of its panels, the weight of its frame. We start there, before ornament and before finish.",
-  },
-  {
-    numeral: "ii",
-    title: "Material honesty",
-    text: "Solid wood, semi-solid, MDF, fiber, PVC: each has a place, and each has limits. We will tell you plainly what a piece is made of and how it will behave, so the choice is yours and made with open eyes.",
-  },
-  {
-    numeral: "iii",
-    title: "The threshold",
-    text: "The entrance is where a house introduces itself. We give it the attention it deserves — and carry the same care through every door, frame and surface beyond it.",
-  },
-  {
-    numeral: "iv",
-    title: "Made to fit",
-    text: "Rooms are rarely square and never standard. Bespoke work is measured and made for its opening, its wall and its ceiling height, so it looks as though it was always there.",
-  },
-];
-
+/**
+ * About: facts only. Company history, founding year and team are not yet supplied by the
+ * business (docs/BUSINESS-DETAILS.md), so none are written here.
+ */
 export default function AboutPage() {
-  const city = business.location.city;
+  const categories = getCategories();
   const place = [business.location.city, business.location.country].filter(Boolean).join(", ");
 
   return (
     <>
-      {/* 1 — Manifesto */}
-      <section aria-labelledby="about-title" className="shell pb-[var(--section-y-tight)] pt-[calc(var(--header-h)+2rem)]">
-        <Breadcrumbs items={[{ label: "About", href: "/about" }]} />
-        <div className="grid-editorial mt-16 gap-y-10 md:mt-24">
-          <div className="col-span-4 md:col-span-10">
-            <p className="eyebrow fade-in flex items-center gap-3 text-walnut" style={{ ["--d" as string]: "0.1s" }}>
-              <span aria-hidden="true" className="inline-block h-px w-8 bg-current" />
-              About {business.name}
-            </p>
-            <h1 id="about-title" className="display-xl mt-6">
-              <span className="rise-line" style={{ ["--i" as string]: 0 }}>
-                <span>We make the parts</span>
-              </span>
-              <span className="rise-line" style={{ ["--i" as string]: 1 }}>
-                <span>of a house you</span>
-              </span>
-              <span className="rise-line" style={{ ["--i" as string]: 2 }}>
-                <span className="italic text-walnut">touch every day.</span>
-              </span>
-            </h1>
-          </div>
-          <div className="fade-in col-span-4 md:col-span-5 md:col-start-7" style={{ ["--d" as string]: "0.7s" }}>
-            <p className="lead">
-              Doors you open each morning. Kitchens you work in. Wardrobes, beds and tables that frame ordinary days. We design and make them in wood,
-              with care for how they look, how they feel and how long they last.
-            </p>
-          </div>
+      <section data-tone="dark" aria-labelledby="about-title" className="relative isolate h-[88svh] min-h-[32rem] overflow-hidden bg-ink text-bone">
+        <div className="absolute inset-0 -z-10">
+          <Plate media="about-workshop" fill sizes="100vw" priority parallax={0.12} />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,23,22,.5),rgba(23,23,22,0)_30%,rgba(23,23,22,0)_50%,rgba(23,23,22,.7))]" />
+        </div>
+        <div className="shell flex h-full flex-col justify-between pb-[clamp(1.5rem,1rem+2vw,3rem)] pt-[calc(var(--header-h)+1rem)]">
+          <Breadcrumbs items={[{ label: "About", href: "/about" }]} tone="dark" />
+          <h1 id="about-title" className="display-hero">
+            <span className="rise-line">
+              <span>The workshop</span>
+            </span>
+          </h1>
         </div>
       </section>
 
-      <div className="shell pb-[var(--section-y)]">
-        <div className="grid-editorial">
-          <div className="col-span-4 md:col-span-11 md:col-start-2">
-            <Plate media="about-workshop" aspect="aspect-[4/5] sm:aspect-[16/9]" sizes="(min-width: 768px) 88vw, 100vw" parallax={0.1} reveal="mask" />
-          </div>
-        </div>
-      </div>
-
-      {/* 2 — Principles */}
-      <section aria-labelledby="believe-title" className="section bg-parchment">
-        <div className="shell grid-editorial gap-y-14">
-          <div className="col-span-4 md:col-span-5">
-            <div className="md:sticky md:top-[calc(var(--header-h)+2rem)]">
-              <SectionLabel index="01" className="text-walnut">
-                What we believe
-              </SectionLabel>
-              <h2 id="believe-title" className="display-m mt-6" data-reveal="up">
-                Four principles, <em className="text-walnut">applied to everything.</em>
-              </h2>
-              <div className="mt-10 hidden md:block md:w-4/5">
-                <Plate media="philosophy-detail" aspect="aspect-[4/5]" sizes="(min-width: 768px) 30vw, 100vw" reveal="mask" />
+      <section aria-label="Al-Imran Wood Works" className="section-tight">
+        <div className="shell grid-editorial gap-y-10">
+          <h2 className="display-m col-span-4 md:col-span-6">{business.name}</h2>
+          <dl className="col-span-4 border-t border-ink/15 md:col-span-5 md:col-start-8">
+            {business.ceo && (
+              <div className="grid grid-cols-[7rem_1fr] border-b border-ink/15 py-4">
+                <dt className="index pt-1 text-graphite">(CEO)</dt>
+                <dd className="title">{business.ceo}</dd>
               </div>
+            )}
+            {place && (
+              <div className="grid grid-cols-[7rem_1fr] border-b border-ink/15 py-4">
+                <dt className="index pt-1 text-graphite">(Workshop)</dt>
+                <dd className="title">{place}</dd>
+              </div>
+            )}
+            <div className="grid grid-cols-[7rem_1fr] border-b border-ink/15 py-4">
+              <dt className="index pt-1 text-graphite">(Made to order)</dt>
+              <dd className="title">{business.serviceCategories.join(", ")}</dd>
             </div>
-          </div>
-          <ol className="col-span-4 md:col-span-6 md:col-start-7">
-            {PRINCIPLES.map((p, i) => (
-              <li key={p.title} className="border-t border-charcoal/15 py-10 first:border-t-0 first:pt-0 md:py-14" data-reveal="up">
-                <p className="numeral text-[1.5rem] italic text-walnut">{p.numeral}.</p>
-                <h3 className="display-s mt-4">{p.title}</h3>
-                <p className="mt-5 max-w-lg text-stone-ink">{p.text}</p>
-                {i === 1 && (
-                  <Link href="/materials" className="link-line eyebrow mt-6 inline-flex min-h-11 items-center">
-                    Read about materials
-                  </Link>
-                )}
+          </dl>
+        </div>
+      </section>
+
+      <section aria-labelledby="what-title" className="bg-bone-2 py-[var(--section-y-tight)]">
+        <div className="shell">
+          <h2 id="what-title" className="display-s">
+            What we make
+          </h2>
+          <ul className="rail -mx-[var(--gutter)] mt-8 flex snap-x snap-mandatory gap-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] overflow-x-auto px-[var(--gutter)] pb-2 [scroll-padding-inline:var(--gutter)]">
+            {categories.map((c) => (
+              <li key={c.slug} className="w-[58vw] max-w-[17rem] shrink-0 snap-start">
+                <Link href={categoryHref(c.slug)} className="group block">
+                  <Plate media={c.hero} aspect="aspect-[3/4]" sizes="(min-width: 768px) 17rem, 58vw" zoom hideLabel />
+                  <div className="mt-3 flex items-baseline justify-between gap-3">
+                    <h3 className="text-[0.9375rem] font-medium uppercase">{c.name}</h3>
+                    <span className="index text-graphite">({c.index})</span>
+                  </div>
+                </Link>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
-      {/* 3 — What we make */}
-      <section data-tone="dark" aria-labelledby="make-title" className="on-dark section bg-ebony text-ivory">
-        <div className="shell">
-          <div className="grid-editorial gap-y-6">
-            <div className="col-span-4 md:col-span-6">
-              <SectionLabel index="02" className="text-bronze-light">
-                What we make
-              </SectionLabel>
-              <h2 id="make-title" className="display-m mt-6" data-reveal="up">
-                Six collections, <em className="text-bronze-light">one way of working.</em>
-              </h2>
-            </div>
-            <p className="col-span-4 self-end text-mist md:col-span-4 md:col-start-9" data-reveal="up">
-              From the entrance to the bedroom, the same attention to proportion and material runs through every piece.
-            </p>
-          </div>
-          <div className="mt-14 md:mt-20">
-            <CollectionIndex tone="dark" />
-          </div>
+      <section aria-labelledby="about-cta" className="section-tight">
+        <div className="shell flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <h2 id="about-cta" className="display-l max-w-3xl">
+            Tell us about the room.
+          </h2>
+          <EnquiryButton request={{ context: "general", path: "/about" }} label="Enquire on WhatsApp" />
         </div>
       </section>
-
-      {/* 4 — How we work */}
-      <section aria-labelledby="work-title" className="section shell">
-        <div className="grid-editorial gap-y-12">
-          <div className="col-span-4 md:col-span-6">
-            <SectionLabel index="03" className="text-walnut">
-              How we work
-            </SectionLabel>
-            <h2 id="work-title" className="display-m mt-6" data-reveal="up">
-              A conversation first. <em className="text-walnut">Then the work.</em>
-            </h2>
-            <p className="mt-8 max-w-md text-stone-ink" data-reveal="up">
-              Every commission follows the same six stages. Nothing is cut until the design, the dimensions and the materials have been agreed with you.
-            </p>
-          </div>
-          <div className="col-span-3 col-start-2 md:col-span-3 md:col-start-10">
-            <Plate media="about-hands" aspect="aspect-[3/4]" sizes="(min-width: 768px) 22vw, 75vw" reveal="mask" />
-          </div>
-        </div>
-        <ProcessSteps className="mt-16 md:mt-24" />
-      </section>
-
-      {/* 5 — Where we are */}
-      <section aria-labelledby="where-title" className="section bg-gallery">
-        <div className="shell grid-editorial gap-y-12">
-          <div className="col-span-4 md:col-span-6">
-            <SectionLabel index="04" className="text-walnut">
-              Where we are
-            </SectionLabel>
-            <h2 id="where-title" className="mt-8" data-reveal="up">
-              {city ? (
-                <>
-                  <span className="display-xl block">{city}</span>
-                  {business.location.country && <span className="display-s mt-3 block italic text-walnut">{business.location.country}</span>}
-                </>
-              ) : (
-                <span className="display-m block">Find us online</span>
-              )}
-            </h2>
-            <p className="mt-8 max-w-md text-stone-ink" data-reveal="up">
-              {place ? `We are based in ${place}. ` : ""}Follow new work on Instagram and Facebook, or send us a message to begin a conversation about
-              your own project.
-            </p>
-            <Link href="/contact" className="link-line eyebrow mt-6 inline-flex min-h-11 items-center gap-2">
-              Contact the studio
-              <ArrowRight className="size-3.5" strokeWidth={1.25} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="col-span-4 self-end md:col-span-5 md:col-start-8">
-            <SocialLinks />
-          </div>
-        </div>
-      </section>
-
-      <ClosingCta
-        index="05"
-        eyebrow="Begin"
-        heading={
-          <>
-            Tell us about <em className="text-bronze-light">the room.</em>
-          </>
-        }
-        body="A few photographs, rough measurements and an idea of what you would like are all we need to start."
-        request={{ context: "general", path: "/about" }}
-        label="Start a conversation"
-        secondary={{ href: "/bespoke", label: "The bespoke service" }}
-      />
     </>
   );
 }
