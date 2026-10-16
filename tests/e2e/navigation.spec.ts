@@ -26,10 +26,13 @@ test.describe("primary navigation", () => {
   test("mobile menu opens, traps the page, closes with Escape and navigates", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile menu");
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: /menu/i });
+    // Visible label swaps Menu ↔ Close, so locate the toggle by what it controls.
+    const toggle = page.locator("button[aria-controls='mobile-menu']");
+    await expect(toggle).toHaveAccessibleName("Menu");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).toHaveAccessibleName("Close");
     const menu = page.locator("#mobile-menu");
     await expect(menu).toBeVisible();
     await expect(page.locator("#main")).toHaveAttribute("inert", "");

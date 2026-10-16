@@ -71,9 +71,11 @@ export function Footer() {
         </div>
 
         <div className="mt-20 overflow-hidden" aria-hidden="true">
-          <p className="select-none whitespace-nowrap font-serif text-[clamp(3.5rem,1rem+13vw,15rem)] leading-[0.8] tracking-[-0.03em] text-ivory/[0.07]">
-            Al-Imran Wood Works
-          </p>
+          {/* Decorative watermark drawn as generated content so it isn't page text (no contrast requirement). */}
+          <div
+            data-wordmark="Al-Imran Wood Works"
+            className="select-none whitespace-nowrap font-serif text-[clamp(3.5rem,1rem+13vw,15rem)] leading-[0.8] tracking-[-0.03em] text-ivory/[0.07] before:content-[attr(data-wordmark)]"
+          />
         </div>
 
         <div className="mt-8 flex flex-col gap-3 border-t border-ivory/10 pt-6 text-[0.8125rem] text-mist sm:flex-row sm:items-center sm:justify-between">

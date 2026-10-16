@@ -154,7 +154,7 @@ export function MaterialsDetail() {
             </li>
           ))}
         </ul>
-        <p className="col-span-4 text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-mist/70 md:col-span-7 md:col-start-6">
+        <p className="col-span-4 text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-mist md:col-span-7 md:col-start-6">
           Swatches are generated material studies for tone only. Ask us for physical samples of current finishes.
         </p>
       </div>
