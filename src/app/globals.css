@@ -640,3 +640,9 @@ html.motion [data-reveal="mask"] .plate-media {
 html.motion [data-reveal="mask"][data-revealed] .plate-media {
   transform: scale(1);
 }
+
+/* ------------------------------------------------------- services menu -- */
+.menu-preview {
+  animation: fade-in 0.6s var(--ease-craft) both;
+  animation-delay: 0s;
+}

@@ -86,8 +86,8 @@ test.describe("catalogue", () => {
     }
     await page.goto("/collections/kitchens");
     await expect(page).toHaveURL(/\/collections\/kitchen-cabinets$/);
-    await page.goto("/projects");
-    await expect(page).toHaveURL(/\/collections$/);
+    await page.goto("/projects/sample-family-kitchen");
+    await expect(page).toHaveURL(/\/projects$/);
     expect((await request.get("/collections/staircases")).status()).toBe(404);
     expect((await request.get("/products/not-a-product")).status()).toBe(404);
   });

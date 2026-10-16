@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/seo";
 /** Published, indexable routes only. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const statics = ["/", "/collections", "/bespoke", "/materials", "/about", "/journal", "/contact", "/credits"];
+  const statics = ["/", "/collections", "/projects", "/bespoke", "/materials", "/about", "/journal", "/contact", "/credits"];
   return [
     ...statics.map((p) => ({ url: absoluteUrl(p), lastModified: now, changeFrequency: "monthly" as const, priority: p === "/" ? 1 : 0.8 })),
     ...getCategories().map((c) => ({ url: absoluteUrl(`/collections/${c.slug}`), lastModified: now, priority: 0.8 })),

@@ -15,6 +15,7 @@ const ROUTES = [
   "/journal",
   "/journal/choosing-an-entrance-door",
   "/contact",
+  "/projects",
 ];
 const SHOTS = process.env.REVIEW_SHOTS === "1";
 

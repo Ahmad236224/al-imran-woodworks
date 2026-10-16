@@ -8,6 +8,7 @@ const ROUTES = [
   "/products/fiber-door-dm-721",
   "/collections/sofas",
   "/credits",
+  "/projects",
   "/bespoke",
   "/about",
   "/materials",

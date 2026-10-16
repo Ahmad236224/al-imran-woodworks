@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
-import { primaryNav, contactNav, secondaryNav } from "@/config/navigation";
+import { primaryNav, projectsNav, contactNav, secondaryNav } from "@/config/navigation";
 import { business } from "@/config/site";
 import { getCategories, categoryHref } from "@/lib/catalogue";
 
@@ -40,7 +40,7 @@ export function Footer() {
           <nav aria-label="Footer — explore" className="col-span-2 md:col-span-2 md:col-start-9">
             <p className="index text-blush">(Explore)</p>
             <ul className="mt-5 space-y-2.5 text-[0.9375rem]">
-              {[...primaryNav.filter((n) => n.href !== "/collections/doors" && n.href !== "/collections/sofas"), contactNav, ...secondaryNav].map((item) => (
+              {[...primaryNav, { label: "Services", href: "/collections" }, projectsNav, contactNav, ...secondaryNav].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="link-reveal">
                     {item.label}

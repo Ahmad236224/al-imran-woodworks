@@ -37,6 +37,6 @@ invented value. Confirm each item below with Al-Imran Wood Works, then update `s
 | Lead times | `leadTime` per product | Not shown |
 | Prices | — | Deliberately not modelled; enquiries ask for an estimate |
 | Promotional claims: waterproof, anti-termite, durability, lifetime guarantee (fiber doors) | `claimsPendingApproval` | Stored internally, never rendered. Approve wording before publishing |
-| Completed projects | — | Sample project pages were removed in the redesign (`/projects` redirects to `/collections`). Add only documented, client-approved projects |
+| Completed projects | — | `/projects` states that projects are published once photographed and client-approved, and links to Instagram/Facebook. Add only documented, client-approved projects |
 | Which door types/styles apply to which products | `src/data/products.ts` | Style lines carry no type and type lines carry no style until the business pairs them |
 | Journal articles | `src/data/journal.ts` | Five general, educational drafts written for review — approve before launch |

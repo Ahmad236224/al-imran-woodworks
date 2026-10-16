@@ -23,8 +23,7 @@ const nextConfig: NextConfig = {
       to("/products/custom-furniture-commission", "/collections"),
       to("/products/decorative-wall-installation", "/collections"),
       to("/products/interior-woodwork", "/collections"),
-      to("/projects", "/collections"),
-      to("/projects/:slug", "/collections"),
+      to("/projects/:slug", "/projects"),
     ];
   },
 };

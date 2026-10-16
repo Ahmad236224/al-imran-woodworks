@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 const NAV = [
-  ["Collections", "/collections"],
-  ["Doors", "/collections/doors"],
-  ["Sofas", "/collections/sofas"],
   ["About", "/about"],
-  ["Enquire", "/contact"],
+  ["Projects", "/projects"],
+  ["Contact", "/contact"],
+  ["Home", "/"],
 ] as const;
 
 test.describe("primary navigation", () => {
@@ -14,7 +13,7 @@ test.describe("primary navigation", () => {
     await page.goto("/");
     for (const [label, href] of NAV) {
       await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: label, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`${href}$`));
+      await expect(page).toHaveURL(new RegExp(`${href === "/" ? "/" : href}$`));
       await expect(page.locator("h1")).toBeVisible();
     }
     await page.getByRole("link", { name: /Al-Imran Wood Works — home/ }).first().click();
@@ -61,7 +60,7 @@ test.describe("primary navigation", () => {
 test("no internal link leads to a missing page", async ({ page, request, isMobile }) => {
   test.skip(isMobile, "crawl once");
   test.setTimeout(240_000);
-  const seeds = ["/", "/collections", "/collections/doors", "/products/double-entrance-door", "/collections/sofas", "/journal", "/credits", "/about", "/bespoke", "/materials", "/contact"];
+  const seeds = ["/", "/collections", "/collections/doors", "/products/double-entrance-door", "/collections/sofas", "/projects", "/journal", "/credits", "/about", "/bespoke", "/materials", "/contact"];
   const found = new Set<string>();
   for (const s of seeds) {
     await page.goto(s);
