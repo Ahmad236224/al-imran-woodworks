@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getImageProps } from "next/image";
-import { ArrowDownRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import { resolveMedia, type AssetId } from "@/data/assets";
 
 /**
  * Homepage hero: one monumental door photograph, art-directed (landscape ≥ 768px, portrait below),
- * a three-word headline and a single action. The reveal is pure CSS so the LCP image and text
+ * a three-word headline and two clear actions: browse products, or enquire on WhatsApp. The reveal is pure CSS so the LCP image and text
  * paint without waiting for JavaScript; reduced motion shows the final frame.
  */
 export function HomeHero({ landscape, portrait }: { landscape: AssetId; portrait: AssetId }) {
@@ -17,7 +18,7 @@ export function HomeHero({ landscape, portrait }: { landscape: AssetId; portrait
 
   return (
     <section data-tone="dark" aria-labelledby="hero-title" className="relative isolate h-[100svh] min-h-[34rem] overflow-hidden bg-ink text-bone">
-      <div className="absolute inset-0" data-parallax="0.14">
+      <div className="absolute inset-0">
         <div className="hero-media absolute inset-0">
           <picture>
             <source media="(min-width: 768px)" srcSet={desktop.srcSet} sizes="100vw" />
@@ -33,7 +34,7 @@ export function HomeHero({ landscape, portrait }: { landscape: AssetId; portrait
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,23,22,.45)_0%,rgba(23,23,22,0)_28%,rgba(23,23,22,0)_52%,rgba(23,23,22,.72)_100%)]" />
 
       <div className="shell relative flex h-full flex-col justify-end pb-[clamp(1.5rem,1rem+3vw,3.5rem)]">
-        <p className="eyebrow hero-fade mb-[clamp(1rem,0.6rem+1.5vw,2rem)] flex items-center gap-3" style={{ "--d": "0.9s" } as React.CSSProperties}>
+        <p className="eyebrow hero-fade mb-[clamp(1rem,0.6rem+1.5vw,2rem)] flex items-center gap-3" style={{ "--d": "0.4s" } as React.CSSProperties}>
           <span aria-hidden="true" className="inline-block size-1.5 bg-blush" />
           Al-Imran Wood Works
         </p>
@@ -45,12 +46,12 @@ export function HomeHero({ landscape, portrait }: { landscape: AssetId; portrait
             <span>of wood.</span>
           </span>
         </h1>
-        <div className="hero-fade mt-[clamp(1.5rem,1rem+2vw,2.75rem)] flex items-end justify-between gap-6" style={{ "--d": "1.2s" } as React.CSSProperties}>
+        <div className="hero-fade mt-[clamp(1.5rem,1rem+2vw,2.75rem)] flex flex-wrap items-center gap-3" style={{ "--d": "0.6s" } as React.CSSProperties}>
           <Link href="/collections" className="btn btn-light">
-            Explore collections
-            <ArrowDownRight className="size-4" strokeWidth={1.25} aria-hidden="true" />
+            View our products
+            <ArrowRight className="size-4" strokeWidth={1.25} aria-hidden="true" />
           </Link>
-          <p className="index hidden text-bone/70 sm:block">(Lahore — Doors, kitchens, furniture)</p>
+          <EnquiryButton request={{ context: "general", path: "/" }} variant="ghost" label="Enquire on WhatsApp" />
         </div>
       </div>
     </section>

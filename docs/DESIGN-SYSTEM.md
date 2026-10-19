@@ -33,14 +33,17 @@ for the secondary editorial pages.
 ## Layout
 
 - 12-column grid (`grid-editorial`), 4 columns on mobile; gutter `clamp(1rem, …, 3rem)`.
-- No two consecutive sections share a composition: full-bleed → split pair → dark rail → near-full-width → asymmetric
-  gallery → staggered grid → dark mosaic → image + facts → full-bleed close.
+- Simplicity first (client review, Oct 2026): the homepage has five sections — Hero → Our Products (nine photo tiles)
+  → Featured Work → About Us → Contact. Navigation is Home | Products ▾ | About | Contact; every category is one click
+  from the Products panel (desktop) or the mobile menu. Bespoke, Materials, Journal and Projects are footer-only.
+- Category pages: photo banner → visual filters (photo tiles for the primary facet, e.g. door type) → product cards
+  (photo, name, detail line, "Enquire on WhatsApp") → gallery → other products.
 - Every image goes through `<Plate>`; placeholders render as a wood surface + hairline drawing, labelled "Photograph to come".
 
 ## Motion (GSAP + CSS)
 
-- Hero: CSS-only aperture reveal (clip-path) + slow settle; headline lines rise. LCP-safe.
-- `data-reveal="mask"`: image-mask entrance with a 1.12 → 1 settle; `data-reveal="up" | "fade"` for text.
-- `data-parallax`: gentle scrubbed drift on hero, kitchen, about and closing images.
-- Hover: slow 1.045 zoom on photographs, drawing underlines on links.
+- Quiet by design: no parallax, no clip-path masks, no hover-opened menus.
+- Hero: the photograph settles from a 1.05 zoom (CSS, never hidden — LCP-safe); headline lines rise.
+- `data-reveal="up" | "fade"`: a short fade as content enters the viewport, once ("mask" is treated as "fade").
+- Hover: gentle 1.03 zoom on photographs, drawing underlines on links.
 - No scroll hijacking; everything is visible without JavaScript; `prefers-reduced-motion` shows final frames.

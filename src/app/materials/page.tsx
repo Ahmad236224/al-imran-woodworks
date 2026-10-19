@@ -167,7 +167,7 @@ export default function MaterialsPage() {
             </nav>
           </div>
           <div className="col-span-4 md:col-span-5 md:col-start-8">
-            <Plate media="materials-hero" aspect="aspect-[4/5]" sizes="(min-width: 768px) 40vw, 100vw" priority parallax={0.08} />
+            <Plate media="materials-hero" aspect="aspect-[4/5]" sizes="(min-width: 768px) 40vw, 100vw" priority />
           </div>
         </div>
       </section>

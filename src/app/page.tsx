@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { HomeHero } from "@/components/home/HomeHero";
-import { AboutChapter, ContactChapter, DetailsChapter, DoorsChapter, FurnitureChapter, KitchensChapter, TwoWorlds, WardrobesChapter, type DoorFrame } from "@/components/home/HomeSections";
-import { getCategory, categoryHref } from "@/lib/catalogue";
+import { AboutSection, ContactSection, FeaturedSection, ProductsSection, type FeaturedItem } from "@/components/home/HomeSections";
+import { getCategory, getCategoryTiles, getFeaturedProducts, getProductAttributes } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
+import { resolveMedia } from "@/data/assets";
+import type { Product } from "@/types/catalogue";
 import { seoDefaults } from "@/config/site";
-import type { AssetId } from "@/data/assets";
 
 export const metadata: Metadata = pageMetadata({
   title: seoDefaults.defaultTitle,
@@ -13,57 +14,41 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-/** One photograph per door style, in the order they appear in the doors chapter. */
-const DOOR_FRAMES: Record<string, AssetId> = {
-  "double-entrance": "door-double-carved",
-  carved: "door-carved",
-  geometric: "door-geometric",
-  traditional: "door-heritage",
-  modern: "door-double",
-  panel: "door-panel",
-  flush: "door-flush",
-  decorative: "door-lotus",
-};
+const FEATURED_COUNT = 6;
 
-const FURNITURE: { slug: string; media: AssetId }[] = [
-  { slug: "beds", media: "bed-hero" },
-  { slug: "sofas", media: "sofa-modern-2" },
-  { slug: "dewan", media: "dewan-hero" },
-  { slug: "study-tables", media: "study-hero" },
-  { slug: "tables", media: "table-hero" },
-  { slug: "lcd-cabinets", media: "lcd-hero" },
-];
+/** Leads with a photograph other than the category's own (already shown in "Our Products"), when the product has one. */
+function withFreshPhoto(product: Product, heroSrc: string | undefined): Product {
+  const i = product.gallery.findIndex((a) => a.src && a.src !== heroSrc);
+  if (i <= 0 || product.gallery[0]?.src !== heroSrc) return product;
+  return { ...product, gallery: [product.gallery[i]!, ...product.gallery.filter((_, j) => j !== i)] };
+}
 
+/** Featured designs with a real photograph, at most one per category, so the row shows range. */
+function featured(): FeaturedItem[] {
+  const seen = new Set<string>();
+  return getFeaturedProducts()
+    .filter((p) => {
+      const photo = p.gallery[0];
+      if (!photo || !(photo.status === "original" || photo.status === "stock") || seen.has(p.category)) return false;
+      seen.add(p.category);
+      return true;
+    })
+    .slice(0, FEATURED_COUNT)
+    .flatMap((product) => {
+      const category = getCategory(product.category);
+      return category ? [{ product: withFreshPhoto(product, resolveMedia(category.hero).src), categoryName: category.name, attributes: getProductAttributes(product, category).map(({ label, value }) => ({ label, value })) }] : [];
+    });
+}
+
+/** Five sections: Hero · Our Products · Featured Work · About Us · Contact. */
 export default function HomePage() {
-  const doors = getCategory("doors")!;
-  const frames: DoorFrame[] = Object.entries(DOOR_FRAMES).flatMap(([slug, media]) => {
-    const style = doors.styles?.find((s) => s.slug === slug);
-    return style ? [{ style, media }] : [];
-  });
-  const tiles = FURNITURE.flatMap(({ slug, media }) => {
-    const c = getCategory(slug);
-    return c ? [{ name: c.name, href: categoryHref(c.slug), index: c.index, media }] : [];
-  });
-
   return (
     <>
       <HomeHero landscape="door-hero" portrait="door-hero-portrait" />
-      <TwoWorlds modern="sofa-modern" traditional="sofa-traditional" />
-      <DoorsChapter frames={frames} types={doors.subcategories} />
-      <KitchensChapter media="kitchen-hero" />
-      <WardrobesChapter images={["wardrobe-hero", "wardrobe-dressing", "wardrobe-2", "wardrobe-4"]} />
-      <FurnitureChapter tiles={tiles} />
-      <DetailsChapter
-        details={[
-          { label: "(Grain)", media: "grain-macro" },
-          { label: "(Carving)", media: "detail-carving" },
-          { label: "(Joinery)", media: "craft-joinery" },
-          { label: "(Finishing)", media: "detail-finishing" },
-          { label: "(Hardware)", media: "door-handle" },
-        ]}
-      />
-      <AboutChapter media="about-workshop" />
-      <ContactChapter media="contact-door" />
+      <ProductsSection tiles={getCategoryTiles()} />
+      <FeaturedSection items={featured()} />
+      <AboutSection media="about-workshop" />
+      <ContactSection media="contact-door" />
     </>
   );
 }

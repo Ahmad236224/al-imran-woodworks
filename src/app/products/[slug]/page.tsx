@@ -9,11 +9,12 @@ import type { EnquiryRequest } from "@/components/enquiry/EnquiryProvider";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGallery } from "@/components/products/ProductGallery";
 import { StickyEnquiryBar } from "@/components/products/StickyEnquiryBar";
-import { categoryHref, getCategory, getProduct, getProducts, getRelatedProducts, getStyles, getSubcategory, productHref, productTitle } from "@/lib/catalogue";
+import { categoryHref, getCategory, getProduct, getProductAttributes, getProducts, getRelatedProducts, productHref, productTitle } from "@/lib/catalogue";
+import { productEnquiry } from "@/lib/enquiry";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { business } from "@/config/site";
 import { resolveMedia } from "@/data/assets";
-import type { Category, DimensionStatus, Product } from "@/types/catalogue";
+import type { DimensionStatus, Product } from "@/types/catalogue";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -58,18 +59,6 @@ function productSchema(product: Product, categoryName: string) {
   };
 }
 
-/** Facets a product carries, as label/value pairs (shown in the spec list and sent in the WhatsApp message). */
-function attributesOf(product: Product, category: Category) {
-  const sub = getSubcategory(category, product.subcategory);
-  const styles = getStyles(category, product.styles);
-  return [
-    ...(sub ? [{ label: category.rangeLabel, value: sub.name, href: `${categoryHref(category.slug)}?sub=${sub.slug}#catalogue` }] : []),
-    ...(styles.length
-      ? [{ label: category.stylesLabel ?? "Style", value: styles.map((s) => s.name).join(", "), href: `${categoryHref(category.slug)}?style=${styles[0]!.slug}#catalogue` }]
-      : []),
-  ];
-}
-
 function List({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
@@ -97,22 +86,12 @@ export default async function ProductPage({ params }: Params) {
   const title = productTitle(product);
   const path = productHref(product.slug);
   const isModel = Boolean(product.modelNumber);
-  const attributes = attributesOf(product, category);
+  const attributes = getProductAttributes(product, category);
 
-  const request: EnquiryRequest = {
-    context: "product",
-    productName: product.name,
-    modelNumber: product.modelNumber ?? undefined,
-    categoryName: category.name,
-    attributes: attributes.map(({ label, value }) => ({ label, value })),
-    path,
-    finishOptions: product.enquiry.finishes,
-    sizeOptions: product.enquiry.sizes,
-    askQuantity: product.enquiry.askQuantity,
-  };
+  const request: EnquiryRequest = productEnquiry(product, category.name, attributes.map(({ label, value }) => ({ label, value })));
 
   const specs: { term: string; value: string; href?: string; pending?: boolean }[] = [
-    { term: "Collection", value: category.name, href: categoryHref(category.slug) },
+    { term: "Category", value: category.name, href: categoryHref(category.slug) },
     ...attributes.map((a) => ({ term: a.label, value: a.value, href: a.href })),
     ...(isModel ? [{ term: "Model", value: product.modelNumber! }] : []),
     { term: "Material", value: product.material ?? CONFIRMED_LATER, pending: !product.material },
@@ -128,7 +107,7 @@ export default async function ProductPage({ params }: Params) {
         <div className="shell">
           <Breadcrumbs
             items={[
-              { label: "Collections", href: "/collections" },
+              { label: "Products", href: "/collections" },
               { label: category.name, href: categoryHref(category.slug) },
               { label: title, href: path },
             ]}
@@ -140,9 +119,7 @@ export default async function ProductPage({ params }: Params) {
 
             <div className="col-span-4 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
               <div className="md:sticky md:top-[calc(var(--header-h)+1rem)]">
-                <p className="index text-oxblood">
-                  ({category.index}) {category.name}
-                </p>
+                <p className="eyebrow text-oxblood">{category.name}</p>
                 <h1 id="product-title" className="mt-4">
                   {isModel ? (
                     <>
@@ -216,13 +193,13 @@ export default async function ProductPage({ params }: Params) {
                 <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" strokeWidth={1.25} aria-hidden="true" />
               </Link>
             </div>
-            <ul className="mt-8 grid grid-cols-2 gap-x-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] gap-y-10 lg:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-1 gap-x-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] gap-y-10 xs:grid-cols-2 lg:grid-cols-3">
               {related.map((p, i) => {
                 const c = getCategory(p.category);
-                const facet = c ? attributesOf(p, c).map((a) => a.value).join(" · ") : undefined;
+                if (!c) return null;
                 return (
-                  <li key={p.slug} className={i === 2 ? "max-lg:hidden" : undefined}>
-                    <ProductCard product={p} facetLabel={facet || c?.name} />
+                  <li key={p.slug} className={i === 2 ? "xs:max-lg:hidden" : undefined}>
+                    <ProductCard product={p} categoryName={c.name} attributes={getProductAttributes(p, c).map(({ label, value }) => ({ label, value }))} />
                   </li>
                 );
               })}

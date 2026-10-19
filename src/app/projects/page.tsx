@@ -55,7 +55,7 @@ export default function ProjectsPage() {
       <section aria-labelledby="projects-services" className="bg-bone-2 py-[var(--section-y-tight)]">
         <div className="shell">
           <Rail
-            label="Collections"
+            label="Products"
             heading={
               <h2 id="projects-services" className="display-s">
                 What we make

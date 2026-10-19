@@ -5,77 +5,55 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Wordmark } from "@/components/ui/Wordmark";
-import { primaryNav, projectsNav, contactNav, type MenuService } from "@/config/navigation";
+import { homeNav, productsNav, aboutNav, contactNav, type MenuService } from "@/config/navigation";
 import { MobileMenu } from "./MobileMenu";
-import { ServicesMenu } from "./ServicesMenu";
+import { ProductsMenu } from "./ProductsMenu";
 import { cn } from "@/lib/cn";
-
-const CLOSE_DELAY = 200;
 
 /**
  * Site header.
  * - Transparent at the top of the page; light text over dark first sections (CSS :has, no flash).
  * - Gains a translucent surface once scrolled, matching the tone of the section beneath.
  * - Always visible (sticky) while the page scrolls.
- * - Desktop "Services" opens a mega menu on hover (with a short close delay, so moving the pointer into the
- *   panel never flickers) and on click/keyboard. Escape closes it and returns focus to the trigger.
+ * - Desktop "Products" opens a panel of the nine categories on click (no hover timers, so it never opens or
+ *   closes unexpectedly). Escape, a click outside or leaving the header with the keyboard closes it.
  */
 export function Header({ services }: { services: MenuService[] }) {
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
-  const hoverOpenedAt = useRef(0);
-  const focusFirstOnOpen = useRef(false);
   const [scrolled, setScrolled] = useState(false);
   const [onDark, setOnDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [activeService, setActiveService] = useState("wardrobes");
+  const [productsOpen, setProductsOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  const cancelClose = () => window.clearTimeout(closeTimer.current);
-  const closeServices = useCallback(() => {
-    window.clearTimeout(closeTimer.current);
-    setServicesOpen(false);
-  }, []);
-  const scheduleClose = () => {
-    cancelClose();
-    closeTimer.current = window.setTimeout(() => setServicesOpen(false), CLOSE_DELAY);
-  };
-  const openByHover = () => {
-    cancelClose();
-    if (!servicesOpen) hoverOpenedAt.current = Date.now();
-    setServicesOpen(true);
-  };
+  const closeProducts = useCallback(() => setProductsOpen(false), []);
 
   // Close on route change (state adjusted during render, not in an effect).
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
-    setServicesOpen(false);
+    setProductsOpen(false);
   }
 
-  // Escape closes and returns focus to the trigger.
+  // Escape closes and returns focus to the trigger; a click outside the header closes.
   useEffect(() => {
-    if (!servicesOpen) return;
+    if (!productsOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      closeServices();
+      closeProducts();
       trigger.current?.focus();
     };
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) closeProducts();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [servicesOpen, closeServices]);
-
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
-
-  // ArrowDown on the trigger: focus the first service once the panel has rendered open (no longer inert).
-  useEffect(() => {
-    if (!servicesOpen || !focusFirstOnOpen.current) return;
-    focusFirstOnOpen.current = false;
-    document.querySelector<HTMLElement>("#services-menu a")?.focus();
-  }, [servicesOpen]);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [productsOpen, closeProducts]);
 
   useEffect(() => {
     let raf = 0;
@@ -105,12 +83,15 @@ export function Header({ services }: { services: MenuService[] }) {
   }, [pathname]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-  const servicesActive = pathname.startsWith("/collections") || pathname.startsWith("/products");
+  const productsActive = pathname.startsWith("/collections") || pathname.startsWith("/products");
   const linkClass = (href: string) => cn("eyebrow link-reveal py-2", isActive(href) && "!bg-[length:100%_1px]");
-  // Hovering another top-level item closes the panel (mouse only; touch taps never "hover").
-  const leaveServices = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse" && servicesOpen) closeServices();
-  };
+  const navLink = (item: { label: string; href: string }) => (
+    <li>
+      <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={cn(linkClass(item.href), "inline-flex min-h-11 items-center")}>
+        {item.label}
+      </Link>
+    </li>
+  );
 
   return (
     <>
@@ -120,18 +101,15 @@ export function Header({ services }: { services: MenuService[] }) {
           "site-header fixed inset-x-0 top-0 z-50 text-[var(--hdr-fg)] transition-[background-color,color] duration-500 ease-[var(--ease-craft)]",
         )}
         style={
-          servicesOpen
+          productsOpen
             ? ({ "--hdr-fg": "var(--color-ink)", background: "var(--color-bone)" } as React.CSSProperties)
             : { background: menuOpen ? "var(--color-ink)" : "var(--hdr-bg)", backdropFilter: scrolled && !menuOpen ? "blur(10px)" : undefined }
         }
         data-scrolled={scrolled}
-        data-on-dark={!servicesOpen && (onDark || menuOpen)}
-        data-panel={servicesOpen ? "open" : undefined}
-        onPointerLeave={(e) => {
-          if (e.pointerType === "mouse" && servicesOpen) scheduleClose();
-        }}
+        data-on-dark={!productsOpen && (onDark || menuOpen)}
+        data-panel={productsOpen ? "open" : undefined}
         onBlur={(e) => {
-          if (servicesOpen && !ref.current?.contains(e.relatedTarget as Node | null)) closeServices();
+          if (productsOpen && e.relatedTarget && !ref.current?.contains(e.relatedTarget as Node)) closeProducts();
         }}
       >
         <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
@@ -141,58 +119,25 @@ export function Header({ services }: { services: MenuService[] }) {
 
           <nav aria-label="Primary" className="hidden lg:block">
             <ul className="flex items-center gap-9">
-              {primaryNav.map((item) => (
-                <li key={item.href} onPointerEnter={leaveServices}>
-                  <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(item.href)}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              <li
-                onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") openByHover();
-                }}
-              >
+              {navLink(homeNav)}
+              <li>
                 <button
                   ref={trigger}
-                  id="services-trigger"
+                  id="products-trigger"
                   type="button"
-                  aria-expanded={servicesOpen}
-                  aria-controls="services-menu"
-                  className={cn("eyebrow group inline-flex min-h-11 items-center gap-1.5", servicesActive && "[&>span]:!bg-[length:100%_1px]")}
-                  onClick={() => {
-                    // A click straight after hover-open keeps the panel open rather than toggling it shut.
-                    // (Checked against the hover timestamp, not render state, which may not have caught up yet.)
-                    if (Date.now() - hoverOpenedAt.current < 600) {
-                      cancelClose();
-                      setServicesOpen(true);
-                      return;
-                    }
-                    cancelClose();
-                    setServicesOpen((o) => !o);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key !== "ArrowDown") return;
-                    e.preventDefault();
-                    if (servicesOpen) document.querySelector<HTMLElement>("#services-menu a")?.focus();
-                    else {
-                      focusFirstOnOpen.current = true;
-                      setServicesOpen(true);
-                    }
-                  }}
+                  aria-expanded={productsOpen}
+                  aria-controls="products-menu"
+                  className={cn("eyebrow inline-flex min-h-11 items-center gap-1.5", productsActive && "[&>span]:!bg-[length:100%_1px]")}
+                  onClick={() => setProductsOpen((o) => !o)}
                 >
-                  <span className="link-reveal py-2">Services</span>
-                  <ChevronDown className={cn("size-3.5 transition-transform duration-300", servicesOpen && "rotate-180")} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="link-reveal py-2">{productsNav.label}</span>
+                  <ChevronDown className={cn("size-3.5 transition-transform duration-300", productsOpen && "rotate-180")} strokeWidth={1.5} aria-hidden="true" />
                 </button>
-                {/* Directly after its trigger in the DOM, so Tab moves from "Services" into the panel. Positioned against the header. */}
-                <ServicesMenu services={services} open={servicesOpen} active={activeService} onActivate={setActiveService} onNavigate={closeServices} onPointerEnter={cancelClose} />
+                {/* Directly after its trigger in the DOM, so Tab moves from "Products" into the panel. Positioned against the header. */}
+                <ProductsMenu services={services} open={productsOpen} onNavigate={closeProducts} />
               </li>
-              <li onPointerEnter={leaveServices}>
-                <Link href={projectsNav.href} aria-current={isActive(projectsNav.href) ? "page" : undefined} className={linkClass(projectsNav.href)}>
-                  {projectsNav.label}
-                </Link>
-              </li>
-              <li onPointerEnter={leaveServices}>
+              {navLink(aboutNav)}
+              <li>
                 <Link
                   href={contactNav.href}
                   aria-current={isActive(contactNav.href) ? "page" : undefined}
@@ -219,9 +164,8 @@ export function Header({ services }: { services: MenuService[] }) {
             </span>
           </button>
         </div>
-
       </header>
-      <MobileMenu open={menuOpen} onClose={closeMenu} pathname={pathname} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} pathname={pathname} services={services} />
     </>
   );
 }

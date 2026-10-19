@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
-import { primaryNav, projectsNav, contactNav, secondaryNav } from "@/config/navigation";
+import { homeNav, productsNav, aboutNav, contactNav, secondaryNav } from "@/config/navigation";
 import { business } from "@/config/site";
 import { getCategories, categoryHref } from "@/lib/catalogue";
 
@@ -24,8 +24,8 @@ export function Footer() {
             </div>
           </div>
 
-          <nav aria-label="Footer — collections" className="col-span-4 md:col-span-4 md:col-start-5">
-            <p className="index text-blush">(Collections)</p>
+          <nav aria-label="Footer — products" className="col-span-4 md:col-span-4 md:col-start-5">
+            <p className="index text-blush">(Products)</p>
             <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[0.9375rem]">
               {categories.map((c) => (
                 <li key={c.slug}>
@@ -40,7 +40,7 @@ export function Footer() {
           <nav aria-label="Footer — explore" className="col-span-2 md:col-span-2 md:col-start-9">
             <p className="index text-blush">(Explore)</p>
             <ul className="mt-5 space-y-2.5 text-[0.9375rem]">
-              {[...primaryNav, { label: "Services", href: "/collections" }, projectsNav, contactNav, ...secondaryNav].map((item) => (
+              {[homeNav, productsNav, aboutNav, contactNav, ...secondaryNav].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="link-reveal">
                     {item.label}

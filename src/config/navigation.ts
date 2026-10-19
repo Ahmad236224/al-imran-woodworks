@@ -1,16 +1,12 @@
 import type { CategorySlug } from "@/types/catalogue";
 
-/** Top-level navigation, in order: Home | About | Services ▼ | Projects | Contact. */
-export const primaryNav = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-] as const;
-
-export const projectsNav = { label: "Projects", href: "/projects" } as const;
-
+/** Top-level navigation, in order: Home | Products ▼ | About | Contact. */
+export const homeNav = { label: "Home", href: "/" } as const;
+export const productsNav = { label: "Products", href: "/collections" } as const;
+export const aboutNav = { label: "About", href: "/about" } as const;
 export const contactNav = { label: "Contact", href: "/contact" } as const;
 
-/** The Services menu, in the order the business lists them. Each item opens its collection page. */
+/** The nine product categories, in the order the business lists them. Each opens its category page. */
 export const servicesNav: { slug: CategorySlug; label: string }[] = [
   { slug: "wardrobes", label: "Wardrobes" },
   { slug: "kitchen-cabinets", label: "Kitchen Cabinets" },
@@ -23,32 +19,19 @@ export const servicesNav: { slug: CategorySlug; label: string }[] = [
   { slug: "lcd-cabinets", label: "LCD Cabinets" },
 ];
 
-/** Door types in the Doors submenu. Each opens the doors catalogue filtered to that type. */
-export const doorTypesNav = [
-  { sub: "hdx", label: "HDX Doors" },
-  { sub: "mdf", label: "MDF Doors" },
-  { sub: "hdf", label: "HDF Doors" },
-  { sub: "cnc", label: "CNC Doors" },
-  { sub: "solid", label: "Solid Wood Doors" },
-  { sub: "semi-solid", label: "Semi-Solid Doors" },
-  { sub: "fiber", label: "Fiber Doors" },
-] as const;
-
 export const serviceHref = (slug: string) => `/collections/${slug}`;
 
-/** Services menu entry, resolved on the server so the client bundle carries no catalogue data. */
+/** Products menu entry, resolved on the server so the client bundle carries no catalogue data. */
 export interface MenuService {
   slug: string;
   label: string;
-  index: string;
   href: string;
-  intro: string;
   image: import("@/data/assets").Asset | null;
 }
-export const doorTypeHref = (sub: string) => `/collections/doors?sub=${sub}#catalogue`;
 
-/** Secondary editorial pages, linked from the footer only. */
+/** Secondary pages, linked from the footer only. */
 export const secondaryNav = [
+  { label: "Projects", href: "/projects" },
   { label: "Bespoke", href: "/bespoke" },
   { label: "Materials", href: "/materials" },
   { label: "Journal", href: "/journal" },

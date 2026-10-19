@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
       to("/products/decorative-wall-installation", "/collections"),
       to("/products/interior-woodwork", "/collections"),
       to("/projects/:slug", "/projects"),
+      // The menu calls the catalogue "Products"; its index lives at /collections.
+      { source: "/products", destination: "/collections", permanent: false },
     ];
   },
 };

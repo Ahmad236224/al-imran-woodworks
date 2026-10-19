@@ -13,10 +13,10 @@ import { serviceHref, servicesNav } from "@/config/navigation";
 import { getCategory } from "@/lib/catalogue";
 import { resolveMedia } from "@/data/assets";
 
-/** Services menu data, resolved here (server) so the header's client bundle stays free of catalogue data. */
-const menuServices = servicesNav.map((s, i) => {
+/** Products menu data, resolved here (server) so the header's client bundle stays free of catalogue data. */
+const menuServices = servicesNav.map((s) => {
   const c = getCategory(s.slug);
-  return { slug: s.slug, label: s.label, index: String(i + 1).padStart(2, "0"), href: serviceHref(s.slug), intro: c?.intro ?? "", image: c ? resolveMedia(c.hero) : null };
+  return { slug: s.slug, label: s.label, href: serviceHref(s.slug), image: c ? resolveMedia(c.hero) : null };
 });
 
 const sans = Geist({

@@ -25,7 +25,7 @@ export default function AboutPage() {
     <>
       <section data-tone="dark" aria-labelledby="about-title" className="relative isolate h-[88svh] min-h-[32rem] overflow-hidden bg-ink text-bone">
         <div className="absolute inset-0 -z-10">
-          <Plate media="about-workshop" fill sizes="100vw" priority parallax={0.12} />
+          <Plate media="about-workshop" fill sizes="100vw" priority />
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,23,22,.5),rgba(23,23,22,0)_30%,rgba(23,23,22,0)_50%,rgba(23,23,22,.7))]" />
         </div>
         <div className="shell flex h-full flex-col justify-between pb-[clamp(1.5rem,1rem+2vw,3rem)] pt-[calc(var(--header-h)+1rem)]">
@@ -65,7 +65,7 @@ export default function AboutPage() {
       <section aria-labelledby="what-title" className="bg-bone-2 py-[var(--section-y-tight)]">
         <div className="shell">
           <Rail
-            label="Collections"
+            label="Products"
             heading={
               <h2 id="what-title" className="display-s">
                 What we make

@@ -20,7 +20,7 @@ export default function NotFound() {
             Return home <ArrowRight className="size-4" strokeWidth={1.25} aria-hidden="true" />
           </Link>
           <Link href="/collections" className="btn btn-ghost">
-            Browse collections
+            Browse products
           </Link>
         </div>
       </div>

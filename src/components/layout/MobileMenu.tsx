@@ -1,43 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Plus } from "lucide-react";
-import { primaryNav, projectsNav, contactNav, servicesNav, doorTypesNav, serviceHref, doorTypeHref } from "@/config/navigation";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { PlateView } from "@/components/ui/PlateView";
+import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
+import { homeNav, productsNav, aboutNav, contactNav, type MenuService } from "@/config/navigation";
 import { business } from "@/config/site";
 import { cn } from "@/lib/cn";
 
-/** Height-animating disclosure body. Collapsed content is inert, so it is never focusable or read out. */
-function Collapse({ id, open, children }: { id: string; open: boolean; children: React.ReactNode }) {
-  return (
-    <div id={id} inert={!open} className={cn("grid transition-[grid-template-rows] duration-500 ease-[var(--ease-craft)]", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-      <div className="min-h-0 overflow-hidden">{children}</div>
-    </div>
-  );
-}
-
-const BIG = "text-[clamp(2.4rem,11vw,3.5rem)] font-semibold uppercase leading-[0.95] tracking-[-0.05em] transition-colors";
+const BIG = "text-[clamp(2rem,9vw,3rem)] font-semibold uppercase leading-[0.95] tracking-[-0.05em] transition-colors";
 
 /**
- * Full-screen mobile navigation (< 1024px). While open, the page behind is made `inert`
- * (no focus, no clicks, hidden from assistive tech) and Escape closes it.
- * Services and Doors expand as accordions.
+ * Full-screen mobile navigation (< 1024px). Everything is one tap away: no accordions.
+ * While open, the page behind is made `inert` (no focus, no clicks, hidden from assistive tech) and Escape closes it.
+ * Category thumbnails are only rendered while the menu is open, so they cost nothing on page load.
  */
-export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
+export function MobileMenu({ open, onClose, pathname, services }: { open: boolean; onClose: () => void; pathname: string; services: MenuService[] }) {
   const panel = useRef<HTMLDivElement>(null);
   const lastPath = useRef(pathname);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [doorsOpen, setDoorsOpen] = useState(false);
-  const [wasOpen, setWasOpen] = useState(open);
-
-  // Reset the accordions whenever the menu closes (state adjusted during render, not in an effect).
-  if (wasOpen !== open) {
-    setWasOpen(open);
-    if (!open) {
-      setServicesOpen(false);
-      setDoorsOpen(false);
-    }
-  }
 
   // Close when the route changes.
   useEffect(() => {
@@ -52,6 +33,7 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
     if (open) {
       targets.forEach((t) => t.setAttribute("inert", ""));
       document.documentElement.style.overflow = "hidden";
+      panel.current?.scrollTo(0, 0);
       panel.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
       const onKey = (e: KeyboardEvent) => {
         if (e.key !== "Escape") return;
@@ -68,12 +50,11 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
   }, [open, onClose]);
 
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-  const rows = [
-    ...primaryNav.map((n) => ({ kind: "link" as const, ...n })),
-    { kind: "services" as const, label: "Services", href: "/collections" },
-    { kind: "link" as const, ...projectsNav },
-    { kind: "link" as const, ...contactNav },
-  ];
+  const bigLink = (item: { label: string; href: string }) => (
+    <Link href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} className="group flex min-h-14 items-center" onClick={onClose}>
+      <span className={cn(BIG, "group-hover:text-blush group-aria-[current=page]:text-blush")}>{item.label}</span>
+    </Link>
+  );
 
   return (
     <div
@@ -82,121 +63,48 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-ink text-bone transition-[opacity,visibility] duration-500 lg:hidden",
+        "fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-ink text-bone transition-[opacity,visibility] duration-300 lg:hidden",
         open ? "visible opacity-100" : "invisible opacity-0",
       )}
     >
-      <nav aria-label="Mobile" className="shell flex flex-1 flex-col pb-10 pt-[calc(var(--header-h)+2rem)]">
-        <ol className="space-y-1">
-          {rows.map((item, i) => (
-            <li
-              key={item.label}
-              className={cn("transition-[opacity,transform] duration-700 ease-[var(--ease-craft)]", open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}
-              style={{ transitionDelay: open ? `${80 + i * 45}ms` : "0ms" }}
-            >
-              {item.kind === "link" ? (
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className="group flex items-baseline justify-between gap-4 py-1.5"
-                  onClick={onClose}
-                >
-                  <span className={cn(BIG, "group-hover:text-blush group-aria-[current=page]:text-blush")}>{item.label}</span>
-                  <span className="index text-ash">({String(i + 1).padStart(2, "0")})</span>
-                </Link>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    aria-expanded={servicesOpen}
-                    aria-controls="mobile-services"
-                    onClick={() => setServicesOpen((o) => !o)}
-                    className="group flex w-full items-baseline justify-between gap-4 py-1.5 text-left"
+      <nav aria-label="Mobile" className="shell flex flex-1 flex-col pb-10 pt-[calc(var(--header-h)+1rem)]">
+        <ul>
+          <li>{bigLink(homeNav)}</li>
+          <li className="mt-2">
+            {bigLink(productsNav)}
+            <ul aria-label="Products" className="mt-2 grid grid-cols-1 border-t border-bone/15 xs:grid-cols-2 xs:gap-x-6">
+              {services.map((s) => (
+                <li key={s.slug} className="border-b border-bone/15">
+                  <Link
+                    href={s.href}
+                    onClick={onClose}
+                    aria-current={isCurrent(s.href) ? "page" : undefined}
+                    className="flex min-h-14 items-center gap-3.5 py-1.5 text-[1.0625rem] font-medium hover:text-blush aria-[current=page]:text-blush"
                   >
-                    <span className={cn(BIG, servicesOpen ? "text-blush" : "group-hover:text-blush")}>{item.label}</span>
-                    <span className="flex items-center gap-3">
-                      <Plus className={cn("size-5 self-center transition-transform duration-500", servicesOpen && "rotate-45")} strokeWidth={1.25} aria-hidden="true" />
-                      <span className="index text-ash">({String(i + 1).padStart(2, "0")})</span>
-                    </span>
-                  </button>
-                  <Collapse id="mobile-services" open={servicesOpen}>
-                    <ul aria-label="Services" className="mb-3 mt-2 border-t border-bone/15">
-                      {servicesNav.map((s, si) => {
-                        const href = serviceHref(s.slug);
-                        const n = <span className="index w-7 shrink-0 text-ash">{String(si + 1).padStart(2, "0")}</span>;
-                        return (
-                          <li key={s.slug} className="border-b border-bone/15">
-                            {s.slug === "doors" ? (
-                              <>
-                                <div className="flex items-center justify-between gap-2">
-                                  <Link
-                                    href={href}
-                                    onClick={onClose}
-                                    aria-current={isCurrent(href) ? "page" : undefined}
-                                    className="flex min-h-12 flex-1 items-center gap-3 text-[1.125rem] font-medium uppercase tracking-[-0.02em] aria-[current=page]:text-blush"
-                                  >
-                                    {n}
-                                    {s.label}
-                                  </Link>
-                                  <button
-                                    type="button"
-                                    aria-expanded={doorsOpen}
-                                    aria-controls="mobile-door-types"
-                                    aria-label="Door types"
-                                    onClick={() => setDoorsOpen((o) => !o)}
-                                    className="grid size-12 shrink-0 place-items-center border-l border-bone/15"
-                                  >
-                                    <Plus className={cn("size-4 transition-transform duration-500", doorsOpen && "rotate-45")} strokeWidth={1.25} aria-hidden="true" />
-                                  </button>
-                                </div>
-                                <Collapse id="mobile-door-types" open={doorsOpen}>
-                                  <ul aria-label="Door types" className="mb-2 grid grid-cols-1 border-t border-bone/10 pl-10 xs:grid-cols-2 xs:gap-x-6">
-                                    {doorTypesNav.map((d) => (
-                                      <li key={d.sub}>
-                                        <Link href={doorTypeHref(d.sub)} onClick={onClose} className="flex min-h-11 items-center text-[0.9375rem] text-bone/85 hover:text-blush">
-                                          {d.label}
-                                        </Link>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </Collapse>
-                              </>
-                            ) : (
-                              <Link
-                                href={href}
-                                onClick={onClose}
-                                aria-current={isCurrent(href) ? "page" : undefined}
-                                className="flex min-h-12 items-center gap-3 text-[1.125rem] font-medium uppercase tracking-[-0.02em] hover:text-blush aria-[current=page]:text-blush"
-                              >
-                                {n}
-                                {s.label}
-                              </Link>
-                            )}
-                          </li>
-                        );
-                      })}
-                      <li>
-                        <Link href="/collections" onClick={onClose} className="eyebrow flex min-h-12 items-center gap-2 text-ash hover:text-bone">
-                          All services
-                          <ArrowUpRight className="size-3.5" strokeWidth={1.25} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    </ul>
-                  </Collapse>
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
+                    {open && s.image ? (
+                      <PlateView asset={s.image} aspect="aspect-square" sizes="48px" hideLabel className="w-11 shrink-0" />
+                    ) : (
+                      <span aria-hidden="true" className="plate aspect-square w-11 shrink-0" />
+                    )}
+                    {s.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+          <li className="mt-4">{bigLink(aboutNav)}</li>
+          <li>{bigLink(contactNav)}</li>
+        </ul>
 
-        <div className="mt-auto grid gap-4 pt-10">
-          <p className="eyebrow text-ash">Follow the workshop</p>
+        <div className="mt-auto grid gap-5 pt-10">
+          <EnquiryButton request={{ context: "general", path: pathname }} variant="light" label="Enquire on WhatsApp" className="w-full" />
           <ul className="flex flex-wrap gap-x-8 gap-y-3">
             {[business.social.instagram, business.social.facebook].map((s) => (
               <li key={s.url}>
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="link-line inline-flex min-h-11 items-center gap-1.5 text-sm">
                   {s.label}
                   <ArrowUpRight className="size-3.5" strokeWidth={1.25} aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
                 </a>
               </li>
             ))}

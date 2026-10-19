@@ -10,19 +10,22 @@ interface Props {
   variant?: "solid" | "outline" | "light" | "ghost" | "text";
   className?: string;
   icon?: "whatsapp" | "arrow" | "none";
+  /** Fuller accessible name when the visible label is shared by many buttons (e.g. product cards). */
+  ariaLabel?: string;
 }
 
 /**
  * Opens the WhatsApp enquiry sheet with context. Rendered as a real link to /contact so it
  * still leads somewhere useful before hydration or if scripting fails.
  */
-export function EnquiryButton({ request, label = "Enquire on WhatsApp", variant = "solid", className, icon = "whatsapp" }: Props) {
+export function EnquiryButton({ request, label = "Enquire on WhatsApp", variant = "solid", className, icon = "whatsapp", ariaLabel }: Props) {
   const { open } = useEnquiry();
   const Icon = icon === "whatsapp" ? MessageCircle : icon === "arrow" ? ArrowRight : null;
   return (
     <a
       href="/contact"
       role="button"
+      aria-label={ariaLabel}
       data-enquiry={request.context}
       onClick={(e) => {
         e.preventDefault();

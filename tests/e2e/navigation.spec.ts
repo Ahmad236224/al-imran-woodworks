@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 const NAV = [
   ["About", "/about"],
-  ["Projects", "/projects"],
   ["Contact", "/contact"],
   ["Home", "/"],
 ] as const;

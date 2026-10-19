@@ -26,7 +26,6 @@ export interface PlateViewProps {
   fill?: boolean;
   /** data-reveal hook for the motion system. */
   reveal?: "mask" | "fade" | "up";
-  parallax?: number;
 }
 
 /**
@@ -49,7 +48,6 @@ export function PlateView({
   zoom,
   fill,
   reveal,
-  parallax,
 }: PlateViewProps) {
   const hasPhoto = (asset.status === "original" || asset.status === "stock") && asset.src;
   const surface = TEXTURES[asset.surface];
@@ -73,7 +71,7 @@ export function PlateView({
       aria-label={hasPhoto ? undefined : `${asset.alt}${asset.status === "placeholder" ? " (illustration; photograph pending)" : ""}`}
     >
       <div className="plate-media absolute inset-0">
-        <div className={cn("absolute inset-0", parallax ? "-top-[8%] -bottom-[8%]" : null)} data-parallax={parallax}>
+        <div className="absolute inset-0">
         {hasPhoto ? (
           <Image
             src={asset.src!}

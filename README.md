@@ -45,7 +45,7 @@ No test opens wa.me or sends a message.
 | `src/data/stock-photos.ts` | Licensed photo records (Unsplash, Pexels, Wikimedia CC BY-SA), credited at `/credits`. |
 | `src/lib/catalogue.ts`, `src/lib/content.ts` | Published-only data queries (drafts can never leak). |
 | `src/lib/whatsapp.ts` | Number normalisation, message builder, wa.me URL builder. |
-| `src/components/` | `layout/` header, menu, footer · `home/` hero + homepage chapters · `collections/` listing, gallery · `products/` · `editorial/` · `enquiry/` WhatsApp sheet · `motion/` GSAP orchestration · `ui/` Plate, Rail, Breadcrumbs · `art/` placeholder drawings |
+| `src/components/` | `layout/` header, menu, footer · `home/` hero + the five homepage sections · `collections/` listing with visual filters, category tiles · `products/` · `editorial/` · `enquiry/` WhatsApp sheet · `motion/` GSAP orchestration · `ui/` Plate, Rail, Breadcrumbs · `art/` placeholder drawings |
 | `scripts/` | Texture generator, asset-manifest / catalogue-register generators, screenshot & audit tools. |
 | `docs/` | `DESIGN-SYSTEM.md`, `ASSET-MANIFEST.md`, `BUSINESS-DETAILS.md`, `CATALOGUE-REGISTER.md`. |
 

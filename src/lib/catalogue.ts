@@ -1,5 +1,6 @@
 import { categories } from "@/data/categories";
 import { products } from "@/data/products";
+import { servicesNav } from "@/config/navigation";
 import type { Category, CategorySlug, Product, Subcategory } from "@/types/catalogue";
 
 /**
@@ -84,4 +85,25 @@ export function categoryHref(slug: string) {
 
 export function productHref(slug: string) {
   return `/products/${slug}`;
+}
+
+/** Facets a product carries, as label/value pairs, e.g. Type: MDF · Style: Carved, Traditional. */
+export function getProductAttributes(product: Product, category: Category): { label: string; value: string; href: string }[] {
+  const sub = getSubcategory(category, product.subcategory);
+  const styles = getStyles(category, product.styles);
+  return [
+    ...(sub ? [{ label: category.rangeLabel, value: sub.name, href: `${categoryHref(category.slug)}?sub=${sub.slug}#catalogue` }] : []),
+    ...(styles.length
+      ? [{ label: category.stylesLabel ?? "Style", value: styles.map((s) => s.name).join(", "), href: `${categoryHref(category.slug)}?style=${styles[0]!.slug}#catalogue` }]
+      : []),
+  ];
+}
+
+/** The categories as photo tiles, in the order the business lists them (matches the Products menu). */
+export function getCategoryTiles(exclude?: string) {
+  const all = getCategories();
+  return servicesNav.flatMap(({ slug }) => {
+    const c = all.find((x) => x.slug === slug);
+    return c && c.slug !== exclude ? [{ slug: c.slug, name: c.name, href: categoryHref(c.slug), media: c.hero }] : [];
+  });
 }

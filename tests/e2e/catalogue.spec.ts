@@ -9,7 +9,7 @@ test.describe("catalogue", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Doors");
     await expect(grid(page).locator("li.card-enter")).toHaveCount(17);
 
-    await page.getByRole("group", { name: "(Type)" }).getByRole("button", { name: "Fiber", exact: true }).click();
+    await page.getByRole("group", { name: "Type" }).getByRole("button", { name: "Fiber", exact: true }).click();
     await expect(page).toHaveURL(/sub=fiber/);
     await expect(grid(page).locator("li.card-enter")).toHaveCount(4);
     for (const m of ["DM-713", "DM-721", "DM-773", "DM-776"]) await expect(grid(page)).toContainText(m);
@@ -20,12 +20,12 @@ test.describe("catalogue", () => {
     await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
     await expect(grid(page)).toContainText("Carved Wooden Door");
 
-    await page.getByRole("group", { name: "(Style)" }).getByRole("button", { name: "Decorative", exact: true }).click();
+    await page.getByRole("group", { name: "Style" }).getByRole("button", { name: "Decorative", exact: true }).click();
     await expect(page).toHaveURL(/style=decorative/);
     await expect(grid(page).locator("li.card-enter")).toHaveCount(3);
 
     // type + style together
-    await page.getByRole("group", { name: "(Type)" }).getByRole("button", { name: "CNC", exact: true }).click();
+    await page.getByRole("group", { name: "Type" }).getByRole("button", { name: "CNC", exact: true }).click();
     await expect(page).toHaveURL(/sub=cnc/);
     await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
 
@@ -37,17 +37,31 @@ test.describe("catalogue", () => {
 
   test("an empty combination offers a WhatsApp enquiry instead of a dead end", async ({ page }) => {
     await page.goto("/collections/doors?sub=pvc&style=carved");
-    await expect(page.getByText(/No catalogued doors match/)).toBeVisible();
+    await expect(page.getByText(/No doors match/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Ask on WhatsApp" })).toBeVisible();
   });
 
-  test("sofas show modern and traditional side by side", async ({ page }) => {
+  test("sofas filter modern and traditional with photo tiles", async ({ page }) => {
     await page.goto("/collections/sofas");
-    await expect(page.getByRole("link", { name: /Modern/ }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /Traditional/ }).first()).toBeVisible();
-    await page.goto("/collections/sofas?sub=traditional");
+    const tiles = page.getByRole("group", { name: "Style" });
+    await expect(tiles.getByRole("button", { name: "Modern", exact: true })).toBeVisible();
+    await tiles.getByRole("button", { name: "Traditional", exact: true }).click();
+    await expect(page).toHaveURL(/sub=traditional/);
     await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
     await expect(grid(page)).toContainText("Traditional Carved Sofa Set");
+  });
+
+  test("every product card shows a photo, its name, details and a WhatsApp enquiry", async ({ page }) => {
+    await page.goto("/collections/kitchen-cabinets");
+    const cards = page.locator("#catalogue article");
+    expect(await cards.count()).toBeGreaterThan(0);
+    for (const card of await cards.all()) {
+      await expect(card.locator("figure")).toBeVisible();
+      await expect(card.getByRole("heading")).not.toBeEmpty();
+      await expect(card.getByRole("button", { name: /Enquire on WhatsApp/ })).toBeVisible();
+    }
+    await cards.first().getByRole("button", { name: /Enquire on WhatsApp/ }).click();
+    await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toHaveText("Modular Kitchen");
   });
 
   test("product cards open the matching product page", async ({ page }) => {
