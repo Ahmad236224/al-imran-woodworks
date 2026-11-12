@@ -10,8 +10,10 @@ import { join } from "node:path";
 const pub = (p: string) => join(process.cwd(), "public", p);
 
 describe("catalogue integrity", () => {
-  it("lists exactly the four known DM fiber models, preserved verbatim", () => {
-    expect(getModelProducts().map((p) => p.modelNumber).sort()).toEqual(["DM-713", "DM-721", "DM-773", "DM-776"]);
+  it("lists exactly the known DM fiber models, preserved verbatim", () => {
+    expect(getModelProducts().map((p) => p.modelNumber).sort()).toEqual(
+      ["DM-700", "DM-703", "DM-705", "DM-707", "DM-710", "DM-713", "DM-714", "DM-715", "DM-721", "DM-726", "DM-729", "DM-750", "DM-753", "DM-754", "DM-757", "DM-773", "DM-776", "DM-777", "DM-799"],
+    );
     expect(productTitle(getProduct("fiber-door-dm-721")!)).toBe("Fiber Door DM-721");
   });
 

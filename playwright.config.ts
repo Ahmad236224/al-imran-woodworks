@@ -29,7 +29,7 @@ export default defineConfig({
       url: "http://localhost:3100",
       reuseExistingServer: true,
       timeout: 600_000,
-      env: { NEXT_DIST_DIR: ".next-prod" },
+      env: { NEXT_PUBLIC_WHATSAPP_NUMBER: "", NEXT_DIST_DIR: ".next-prod" },
     },
     {
       command: serve(3200),

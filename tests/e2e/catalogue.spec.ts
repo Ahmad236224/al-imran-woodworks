@@ -4,15 +4,15 @@ const cards = (page: import("@playwright/test").Page) => page.locator("main ul l
 const grid = (page: import("@playwright/test").Page) => page.locator("#catalogue ul").filter({ has: page.locator("li.card-enter") }).first();
 
 test.describe("catalogue", () => {
-  test("doors filter by type: the fiber range lists the four DM models", async ({ page }) => {
+  test("doors filter by type: the fiber range lists the DM models", async ({ page }) => {
     await page.goto("/collections/doors");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Doors");
-    await expect(grid(page).locator("li.card-enter")).toHaveCount(17);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(34);
 
     await page.getByRole("group", { name: "Type" }).getByRole("button", { name: "Fiber", exact: true }).click();
     await expect(page).toHaveURL(/sub=fiber/);
-    await expect(grid(page).locator("li.card-enter")).toHaveCount(4);
-    for (const m of ["DM-713", "DM-721", "DM-773", "DM-776"]) await expect(grid(page)).toContainText(m);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(19);
+    for (const m of ["DM-700", "DM-713", "DM-721", "DM-773", "DM-776", "DM-799"]) await expect(grid(page)).toContainText(m);
   });
 
   test("door style is an independent filter, combinable with type, and survives reload", async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe("catalogue", () => {
     await page.reload();
     await expect(grid(page).locator("li.card-enter")).toHaveCount(1);
     await page.getByRole("button", { name: "Clear filters" }).click();
-    await expect(grid(page).locator("li.card-enter")).toHaveCount(17);
+    await expect(grid(page).locator("li.card-enter")).toHaveCount(34);
   });
 
   test("an empty combination offers a WhatsApp enquiry instead of a dead end", async ({ page }) => {

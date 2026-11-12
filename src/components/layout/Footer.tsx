@@ -67,24 +67,10 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 overflow-hidden" aria-hidden="true">
-          {/* Decorative watermark drawn as generated content so it isn't page text (no contrast requirement). */}
-          <div
-            data-wordmark="The Art of Wood."
-            className="select-none whitespace-nowrap text-[min(10.4vw,10.5rem)] font-semibold uppercase leading-[0.8] tracking-[-0.06em] text-bone/[0.08] before:content-[attr(data-wordmark)]"
-          />
-        </div>
-
-        <div className="mt-8 flex flex-col gap-2 border-t border-bone/10 pt-5 text-[0.75rem] text-ash sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col gap-2 border-t border-bone/10 pt-5 text-[0.75rem] text-ash sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {business.name}
             {business.ceo && <> · CEO {business.ceo}</>}
-          </p>
-          <p>
-            Photography is representative until project photographs are approved ·{" "}
-            <Link href="/credits" className="link-line">
-              Photography credits
-            </Link>
           </p>
         </div>
       </div>

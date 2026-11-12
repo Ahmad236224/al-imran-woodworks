@@ -1,12 +1,12 @@
 import type { CategorySlug, Product, Verification } from "@/types/catalogue";
 import type { DrawingKind } from "@/components/art/drawing-kinds";
-import { representative, slot, type AssetId, type TextureId } from "@/data/assets";
+import { ASSETS, representative, slot, type AssetId, type TextureId } from "@/data/assets";
 
 /**
  * PRODUCT CATALOGUE
  *
  * Integrity rules (see docs/CATALOGUE-REGISTER.md):
- *  - Model numbers are copied exactly from client material. Only DM-713, DM-721, DM-773, DM-776 are known.
+ *  - Model numbers are copied exactly from client material. The DM fiber range is listed in fiberModel() calls below.
  *  - Material, finish, lead time and warranty stay `null` until the business confirms them.
  *  - Door `subcategory` is the construction type; `styles` are design styles. A product only carries
  *    a facet the business has named for it — a style line has no type, and a type line has no style.
@@ -84,7 +84,7 @@ function commission(b: Base): Product {
 
 const FIBER_CLAIMS = ["Waterproof", "Anti-termite", "Durability claims", "Lifetime guarantee"];
 
-function fiberModel(model: string, surface: TextureId, related: string[]): Product {
+function fiberModel(model: string, surface: TextureId, related: string[], photos: AssetId[] = []): Product {
   const slug = `fiber-door-${model.toLowerCase()}`;
   return {
     id: `aiw-${slug}`,
@@ -99,7 +99,9 @@ function fiberModel(model: string, surface: TextureId, related: string[]): Produ
     description: [
       `${model} is one of the fiber door designs in the Al-Imran DM range, catalogued under its model number exactly as it appears in our product material. Ask for current finishes, sizes and frame options, and we will send reference photographs on WhatsApp.`,
     ],
-    gallery: [slot(surface, "door-outline", `Fiber door model ${model}`, `Approved catalogue photograph of fiber door ${model}, full leaf, straight-on, on a neutral background.`)],
+    gallery: photos.length
+      ? photos.map((id) => ASSETS[id])
+      : [slot(surface, "door-outline", `Fiber door model ${model}`, `Approved catalogue photograph of fiber door ${model}, full leaf, straight-on, on a neutral background.`)],
     material: "Fiber",
     finish: null,
     dimensions: TBC,
@@ -261,7 +263,7 @@ export const products: Product[] = [
   doorType("mdf-door", "mdf", "MDF Door", "Smooth, stable MDF doors that take paint and routing cleanly.", ["door-minimal", "door-contemporary"], ["cnc-door", "hdf-door", "flush-door"], {
     material: "MDF",
   }),
-  doorType("hdf-door", "hdf", "HDF Door", "HDF doors with crisp, pressed or moulded faces.", ["door-corridor"], ["mdf-door", "hdx-door", "ply-door"]),
+  doorType("hdf-door", "hdf", "HDF Door", "HDF doors with crisp, pressed or moulded faces.", ["door-corridor"], ["mdf-door", "hdx-door", "malaysian-ply-door"]),
   doorType("cnc-door", "cnc", "CNC Door", "Machine-routed patterns, crisp and repeatable from door to door.", ["door-geometric", "door-heritage"], ["geometric-pattern-door", "mdf-door", "double-entrance-door"], {
     styles: ["decorative"],
     drawing: "door-cnc",
@@ -271,16 +273,33 @@ export const products: Product[] = [
     drawing: "door-panel",
     surface: "teak-panel",
   }),
-  doorType("semi-solid-door", "semi-solid", "Semi-Solid Door", "A balance of timber and engineered construction for everyday doors.", ["door-contemporary", "door-corridor"], ["solid-wood-door", "mdf-door", "ply-door"]),
+  doorType("semi-solid-door", "semi-solid", "Semi-Solid Door", "A balance of timber and engineered construction for everyday doors.", ["door-contemporary", "door-corridor"], ["solid-wood-door", "mdf-door", "malaysian-ply-door"]),
   doorType("pvc-door", "pvc", "PVC Door", "Practical PVC doors for bathrooms, kitchens and service areas.", [], ["mdf-door", "hdx-door", "flush-door"], {
     material: "PVC",
     surface: "oak-panel",
   }),
-  doorType("ply-door", "ply", "Ply Door", "Plywood doors for interiors, painted or wood-toned.", [], ["semi-solid-door", "hdf-door", "flush-door"], { surface: "teak-panel" }),
-  fiberModel("DM-713", "ebony-panel", ["fiber-door-dm-721", "fiber-door-dm-773", "fiber-door-dm-776"]),
-  fiberModel("DM-721", "walnut-panel", ["fiber-door-dm-713", "fiber-door-dm-773", "fiber-door-dm-776"]),
-  fiberModel("DM-773", "teak-panel", ["fiber-door-dm-776", "fiber-door-dm-713", "fiber-door-dm-721"]),
-  fiberModel("DM-776", "oak-panel", ["fiber-door-dm-773", "fiber-door-dm-721", "fiber-door-dm-713"]),
+  doorType("malaysian-ply-door", "ply", "Malaysian Ply Door", "Malaysian ply doors in panelled and arched designs, wood-toned or light.", ["ply-malaysian-4", "ply-malaysian-2", "ply-malaysian-1", "ply-malaysian-3", "ply-malaysian-pair"], ["melamine-ply-door", "ash-ply-door", "semi-solid-door"], { material: "Malaysian ply", surface: "teak-panel" }),
+  doorType("melamine-ply-door", "ply", "Melamine Ply Door", "Melamine-faced ply doors, from pale and mahogany tones to black.", ["ply-melamine-3", "ply-melamine-2", "ply-melamine-6", "ply-melamine-1", "ply-melamine-4", "ply-melamine-5"], ["malaysian-ply-door", "ash-ply-door", "hdf-door"], { material: "Melamine ply", surface: "walnut-panel" }),
+  doorType("ash-ply-door", "ply", "Ash Ply Door", "Ash ply doors with a warm golden grain.", ["ply-ash-1", "ply-ash-2"], ["malaysian-ply-door", "melamine-ply-door", "flush-door"], { material: "Ash ply", surface: "oak-panel" }),
+  fiberModel("DM-773", "teak-panel", ["fiber-door-dm-777", "fiber-door-dm-799", "fiber-door-dm-750"], ["fiber-dm-773", "fiber-dm-773-b"]),
+  fiberModel("DM-777", "ebony-panel", ["fiber-door-dm-799", "fiber-door-dm-750", "fiber-door-dm-754"], ["fiber-dm-777"]),
+  fiberModel("DM-799", "teak-panel", ["fiber-door-dm-750", "fiber-door-dm-754", "fiber-door-dm-757"], ["fiber-dm-799"]),
+  fiberModel("DM-750", "walnut-panel", ["fiber-door-dm-754", "fiber-door-dm-757", "fiber-door-dm-753"], ["fiber-dm-750"]),
+  fiberModel("DM-754", "teak-panel", ["fiber-door-dm-757", "fiber-door-dm-753", "fiber-door-dm-729"], ["fiber-dm-754"]),
+  fiberModel("DM-757", "teak-panel", ["fiber-door-dm-753", "fiber-door-dm-729", "fiber-door-dm-721"], ["fiber-dm-757"]),
+  fiberModel("DM-753", "walnut-panel", ["fiber-door-dm-729", "fiber-door-dm-721", "fiber-door-dm-726"], ["fiber-dm-753"]),
+  fiberModel("DM-729", "walnut-panel", ["fiber-door-dm-721", "fiber-door-dm-726", "fiber-door-dm-715"], ["fiber-dm-729"]),
+  fiberModel("DM-721", "walnut-panel", ["fiber-door-dm-726", "fiber-door-dm-715", "fiber-door-dm-714"], ["fiber-dm-721"]),
+  fiberModel("DM-726", "teak-panel", ["fiber-door-dm-715", "fiber-door-dm-714", "fiber-door-dm-710"], ["fiber-dm-726"]),
+  fiberModel("DM-715", "teak-panel", ["fiber-door-dm-714", "fiber-door-dm-710", "fiber-door-dm-707"], ["fiber-dm-715"]),
+  fiberModel("DM-714", "teak-panel", ["fiber-door-dm-710", "fiber-door-dm-707", "fiber-door-dm-705"], ["fiber-dm-714"]),
+  fiberModel("DM-710", "oak-panel", ["fiber-door-dm-707", "fiber-door-dm-705", "fiber-door-dm-703"], ["fiber-dm-710"]),
+  fiberModel("DM-707", "walnut-panel", ["fiber-door-dm-705", "fiber-door-dm-703", "fiber-door-dm-700"], ["fiber-dm-707"]),
+  fiberModel("DM-705", "oak-panel", ["fiber-door-dm-703", "fiber-door-dm-700", "fiber-door-dm-713"], ["fiber-dm-705"]),
+  fiberModel("DM-703", "teak-panel", ["fiber-door-dm-700", "fiber-door-dm-713", "fiber-door-dm-776"], ["fiber-dm-703"]),
+  fiberModel("DM-700", "oak-panel", ["fiber-door-dm-713", "fiber-door-dm-776", "fiber-door-dm-773"], ["fiber-dm-700"]),
+  fiberModel("DM-713", "ebony-panel", ["fiber-door-dm-776", "fiber-door-dm-773", "fiber-door-dm-777"]),
+  fiberModel("DM-776", "oak-panel", ["fiber-door-dm-773", "fiber-door-dm-777", "fiber-door-dm-799"]),
 
   // 02 — Kitchen cabinets -----------------------------------------------------------
   commission({

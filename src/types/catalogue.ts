@@ -47,6 +47,8 @@ export interface Category {
   heroPortrait?: MediaRef;
   /** Second hero photograph for split heroes (sofas: traditional beside modern). */
   heroSecond?: MediaRef;
+  /** Row of product photographs shown side by side in the banner instead of a single hero photo (doors). */
+  heroLineup?: MediaRef[];
   /** Category gallery shown below the introduction. */
   gallery: MediaRef[];
   drawing: DrawingKind;

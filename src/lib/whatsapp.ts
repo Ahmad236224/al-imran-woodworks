@@ -19,9 +19,15 @@ export function normaliseWhatsAppNumber(raw: string | null | undefined): string 
   return digits;
 }
 
-/** The configured business number, or null while it is pending. */
+/** Al-Imran Wood Works business WhatsApp line (confirmed by the client). */
+export const BUSINESS_WHATSAPP_NUMBER = "+923014207829";
+
+/**
+ * The business number every enquiry goes to. NEXT_PUBLIC_WHATSAPP_NUMBER overrides it
+ * (set it to an empty string to show the "line being configured" state).
+ */
 export function configuredWhatsAppNumber(): string | null {
-  return normaliseWhatsAppNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
+  return normaliseWhatsAppNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? BUSINESS_WHATSAPP_NUMBER);
 }
 
 export type EnquiryContext = "product" | "category" | "project" | "bespoke" | "general";

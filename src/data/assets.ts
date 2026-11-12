@@ -68,6 +68,22 @@ export function stock(id: StockPhotoId, opts: { representative?: boolean; surfac
   };
 }
 
+/** Approved Al-Imran catalogue photograph of a door, in public/images/doors/. */
+const doorPhoto = (file: string, width: number, height: number, alt: string, focus?: string): Asset => ({
+  status: "original",
+  src: `/images/doors/${file}.jpg`,
+  width,
+  height,
+  alt,
+  brief: "Al-Imran catalogue photograph supplied by the business.",
+  surface: "walnut-panel",
+  focus,
+});
+
+/** Navy-backdrop fiber catalogue shots: the door sits right of centre. */
+const fiber = (model: string, alt: string) => doorPhoto(`fiber-${model.toLowerCase()}`, 1371, 1148, `Fiber door ${model}: ${alt}`, "100% 50%");
+const ply = (file: string, kind: string, alt: string) => doorPhoto(file, 1122, 1402, `${kind} door: ${alt}`);
+
 const generated = (surface: TextureId, alt: string): Asset => ({
   status: "generated",
   surface,
@@ -120,6 +136,49 @@ export const ASSETS = {
   "door-lotus": stock("door-decorative-2"),
   "door-studded": stock("door-panel-2"),
   "door-arched-gate": stock("hero-door-monumental"),
+  // Al-Imran door catalogue photographs ---------------------------------------------
+  "fiber-dm-700": fiber("DM-700", "pale grey leaf with a raised circle and curved panel lines"),
+  "fiber-dm-703": fiber("DM-703", "warm wood-tone leaf with sweeping curved and diagonal grooves"),
+  "fiber-dm-705": fiber("DM-705", "light golden leaf with two deep floral relief panels"),
+  "fiber-dm-707": fiber("DM-707", "rich wood-tone leaf with curved panels around a central medallion"),
+  "fiber-dm-710": fiber("DM-710", "honey-toned leaf of interlocking rectangular grain blocks"),
+  "fiber-dm-714": fiber("DM-714", "arched raised panel over a grid of smaller panels"),
+  "fiber-dm-715": fiber("DM-715", "horizontal grooves with a carved floral crescent down one side"),
+  "fiber-dm-721": fiber("DM-721", "fine diagonal and vertical grooves with a brass lever"),
+  "fiber-dm-726": fiber("DM-726", "horizontal plank grooves with a decorative inlay strip"),
+  "fiber-dm-729": fiber("DM-729", "classic arched top panel over raised lower panels"),
+  "fiber-dm-750": doorPhoto("fiber-dm-750", 577, 482, "Fiber door DM-750: carved arch panel with round glass inserts and ornamental grille", "52% 50%"),
+  "fiber-dm-753": fiber("DM-753", "curved arch grooves meeting a vertical centre panel"),
+  "fiber-dm-754": fiber("DM-754", "framed rectangular raised mouldings"),
+  "fiber-dm-757": fiber("DM-757", "vertical panel grooves above a cross rail"),
+  "fiber-dm-773": fiber("DM-773", "interlocking geometric raised panels"),
+  "fiber-dm-773-b": doorPhoto("fiber-dm-773-b", 1086, 1448, "Fiber door DM-773 in a warm room setting, interlocking geometric raised panels"),
+  "fiber-dm-777": doorPhoto("fiber-dm-777", 1370, 1148, "Fiber door DM-777: dark grooved leaf with a gold Greek-key border", "100% 50%"),
+  "fiber-dm-799": doorPhoto("fiber-dm-799", 1371, 1148, "Fiber door DM-799: golden wood-tone leaf with a fluted centre panel", "100% 50%"),
+  "ply-ash-1": ply("ash-ply-1", "Ash ply", "golden leaf with an oval centre panel framed by raised panels"),
+  "ply-ash-2": ply("ash-ply-2", "Ash ply", "smooth golden leaf with a column of circle cut-outs"),
+  "ply-malaysian-1": ply("malaysian-ply-1", "Malaysian ply", "orange wood-tone leaf with two arched raised panels"),
+  "ply-malaysian-2": ply("malaysian-ply-2", "Malaysian ply", "golden six-panel leaf"),
+  "ply-malaysian-3": ply("malaysian-ply-3", "Malaysian ply", "pale ash-grain leaf with arched raised panels"),
+  "ply-malaysian-4": ply("malaysian-ply-4", "Malaysian ply", "light oak-tone leaf with four tall arched panels"),
+  "ply-malaysian-pair": doorPhoto("malaysian-ply-pair", 1536, 1024, "Malaysian ply doors: a modern grooved leaf beside a light leaf with curved cut-out panels", "82% 50%"),
+  "ply-melamine-1": ply("melamine-ply-1", "Melamine ply", "pale leaf with an arched top and vertical grooves"),
+  "ply-melamine-2": ply("melamine-ply-2", "Melamine ply", "deep mahogany leaf with an arched top and vertical grooves"),
+  "ply-melamine-3": ply("melamine-ply-3", "Melamine ply", "mahogany leaf with arched and oval raised panels"),
+  "ply-melamine-4": ply("melamine-ply-4", "Melamine ply", "dark walnut leaf with a curved panel and stepped blocks"),
+  "ply-melamine-5": ply("melamine-ply-5", "Melamine ply", "pale leaf with a curved panel and stepped blocks"),
+  "ply-melamine-6": doorPhoto("melamine-ply-6", 1145, 1374, "Melamine ply door: black leaf with an arched top and vertical grooves"),
+
+  // Doors banner lineup: door leaves cut from the catalogue photographs above (no banner text).
+  "hero-door-1": doorPhoto("hero-melamine-ply-3", 561, 1149, "Melamine ply door in mahogany with arched and oval raised panels"),
+  "hero-door-2": doorPhoto("hero-fiber-dm-773", 548, 1022, "Fiber door DM-773 with interlocking geometric raised panels"),
+  "hero-door-3": doorPhoto("hero-malaysian-ply-2", 561, 1149, "Golden six-panel Malaysian ply door"),
+  "hero-door-4": doorPhoto("hero-fiber-dm-777", 521, 964, "Fiber door DM-777, dark leaf with a gold Greek-key border"),
+  "hero-door-5": doorPhoto("hero-fiber-dm-705", 548, 1022, "Fiber door DM-705 with deep floral relief panels"),
+  "hero-door-6": doorPhoto("hero-melamine-ply-6", 573, 1127, "Black melamine ply door with an arched top and vertical grooves"),
+  "hero-door-7": doorPhoto("hero-fiber-dm-714", 547, 1023, "Fiber door DM-714, arched raised panel over a grid of smaller panels"),
+  "hero-door-8": doorPhoto("hero-fiber-dm-729", 548, 1022, "Fiber door DM-729, classic arched top panel over raised lower panels"),
+
   "detail-finishing": stock("detail-finishing-1"),
   "detail-chiniot": stock("detail-carving-2"),
   "workshop-bench": stock("workshop"),

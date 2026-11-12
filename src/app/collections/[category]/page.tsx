@@ -107,6 +107,7 @@ export default async function CategoryPage({ params }: Params) {
 
 /* Banner ---------------------------------------------------------------------------------- */
 function CategoryBanner({ category }: { category: Category }) {
+  if (category.heroLineup?.length) return <LineupBanner category={category} doors={category.heroLineup} />;
   return (
     <section data-tone="dark" aria-labelledby="category-title" className="relative isolate h-[min(60svh,36rem)] min-h-[24rem] overflow-hidden bg-ink text-bone">
       <div className="absolute inset-0 -z-10">
@@ -121,6 +122,40 @@ function CategoryBanner({ category }: { category: Category }) {
           </h1>
           <p className="mt-3 max-w-xl text-[1rem] leading-relaxed text-bone/85">{category.intro}</p>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Banner made from the category's own product photographs, standing side by side (doors). */
+function LineupBanner({ category, doors }: { category: Category; doors: NonNullable<Category["heroLineup"]> }) {
+  // Phones show the first four, tablets six, desktops all eight.
+  const visibility = (i: number) => (i >= 6 ? "hidden lg:block" : i >= 4 ? "hidden md:block" : "block");
+  return (
+    <section
+      data-tone="dark"
+      aria-labelledby="category-title"
+      className="relative isolate overflow-hidden bg-ink text-bone"
+    >
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_100%,rgba(176,120,64,.28),rgba(23,23,22,0)_70%)]" />
+      <div className="shell pb-[clamp(2rem,1.5rem+2vw,3.5rem)] pt-[calc(var(--header-h)+1rem)]">
+        <Breadcrumbs items={[{ label: "Products", href: "/collections" }, { label: category.name, href: categoryHref(category.slug) }]} tone="dark" />
+        <div className="mt-[clamp(1.5rem,1rem+2vw,3rem)] grid gap-x-10 gap-y-3 md:grid-cols-[1fr_auto] md:items-end">
+          <h1 id="category-title" className="display-xl break-words">
+            {category.name}
+          </h1>
+          <p className="max-w-md text-[1rem] leading-relaxed text-bone/85">{category.intro}</p>
+        </div>
+        <ul className="mt-[clamp(1.75rem,1.25rem+2vw,3rem)] grid grid-cols-4 items-end gap-[clamp(0.5rem,0.3rem+0.8vw,1.25rem)] md:grid-cols-6 lg:grid-cols-8">
+          {doors.map((m, i) => (
+            <li key={i} className={visibility(i)}>
+              <div className="shadow-[0_18px_40px_-12px_rgba(0,0,0,.7)]">
+                <Plate media={m} aspect="aspect-[1/2]" sizes="(min-width: 1024px) 12vw, (min-width: 768px) 16vw, 25vw" priority={i < 4} hideLabel />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div aria-hidden="true" className="h-px bg-gradient-to-r from-transparent via-bone/25 to-transparent" />
       </div>
     </section>
   );

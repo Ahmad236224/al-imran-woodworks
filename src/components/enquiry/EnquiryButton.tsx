@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useEnquiry, type EnquiryRequest } from "./EnquiryProvider";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +21,7 @@ interface Props {
  */
 export function EnquiryButton({ request, label = "Enquire on WhatsApp", variant = "solid", className, icon = "whatsapp", ariaLabel }: Props) {
   const { open } = useEnquiry();
-  const Icon = icon === "whatsapp" ? MessageCircle : icon === "arrow" ? ArrowRight : null;
+  const Icon = icon === "arrow" ? ArrowRight : null;
   return (
     <a
       href="/contact"
@@ -39,6 +40,7 @@ export function EnquiryButton({ request, label = "Enquire on WhatsApp", variant 
       }}
       className={cn(variant === "text" ? "link-line eyebrow inline-flex items-center gap-2" : `btn btn-${variant}`, className)}
     >
+      {icon === "whatsapp" && <WhatsAppIcon className="size-[1.05rem] shrink-0 text-[#25D366]" />}
       {label}
       {Icon && <Icon className="size-4" strokeWidth={1.25} aria-hidden="true" />}
     </a>

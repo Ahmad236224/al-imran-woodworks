@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useMemo, useR
 import { ArrowUpRight, Check, Copy, Minus, Plus, X } from "lucide-react";
 import { buildEnquiryMessage, buildWhatsAppUrl, configuredWhatsAppNumber, productLabel, type EnquiryDetails } from "@/lib/whatsapp";
 import { business } from "@/config/site";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { cn } from "@/lib/cn";
 
 export interface EnquiryRequest extends Omit<EnquiryDetails, "url" | "finish" | "dimensions" | "quantity" | "city" | "notes"> {
@@ -245,6 +246,7 @@ function EnquirySheet({ request, onClosed }: { request: EnquiryRequest | null; o
               {href ? (
                 <>
                   <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-solid w-full" data-testid="whatsapp-link">
+                    <WhatsAppIcon className="size-[1.1rem] shrink-0 text-[#25D366]" />
                     Continue to WhatsApp
                     <ArrowUpRight className="size-4" strokeWidth={1.25} aria-hidden="true" />
                   </a>

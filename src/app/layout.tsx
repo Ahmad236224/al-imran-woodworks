@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
+import { FloatingWhatsApp } from "@/components/enquiry/FloatingWhatsApp";
 import { MotionOrchestrator } from "@/components/motion/MotionOrchestrator";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { business, seoDefaults, siteUrl } from "@/config/site";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {children}
           </main>
           <Footer />
+          <FloatingWhatsApp />
         </EnquiryProvider>
         <MotionOrchestrator />
         <JsonLd data={organizationSchema()} />

@@ -91,7 +91,24 @@ a facet the business has named for it.
 
 | Model | Product page | Photograph |
 |---|---|---|
-| DM-713 | `/products/fiber-door-dm-713` | pending (client catalogue image) |
-| DM-721 | `/products/fiber-door-dm-721` | pending (client catalogue image) |
-| DM-773 | `/products/fiber-door-dm-773` | pending (client catalogue image) |
-| DM-776 | `/products/fiber-door-dm-776` | pending (client catalogue image) |
+| DM-700 | `/products/fiber-door-dm-700` | ✅ `/images/doors/fiber-dm-700.jpg` |
+| DM-703 | `/products/fiber-door-dm-703` | ✅ `/images/doors/fiber-dm-703.jpg` |
+| DM-705 | `/products/fiber-door-dm-705` | ✅ `/images/doors/fiber-dm-705.jpg` |
+| DM-707 | `/products/fiber-door-dm-707` | ✅ `/images/doors/fiber-dm-707.jpg` |
+| DM-710 | `/products/fiber-door-dm-710` | ✅ `/images/doors/fiber-dm-710.jpg` |
+| DM-713 | `/products/fiber-door-dm-713` | pending (no photograph supplied) |
+| DM-714 | `/products/fiber-door-dm-714` | ✅ `/images/doors/fiber-dm-714.jpg` |
+| DM-715 | `/products/fiber-door-dm-715` | ✅ `/images/doors/fiber-dm-715.jpg` |
+| DM-721 | `/products/fiber-door-dm-721` | ✅ `/images/doors/fiber-dm-721.jpg` |
+| DM-726 | `/products/fiber-door-dm-726` | ✅ `/images/doors/fiber-dm-726.jpg` |
+| DM-729 | `/products/fiber-door-dm-729` | ✅ `/images/doors/fiber-dm-729.jpg` |
+| DM-750 | `/products/fiber-door-dm-750` | ✅ `/images/doors/fiber-dm-750.jpg` |
+| DM-753 | `/products/fiber-door-dm-753` | ✅ `/images/doors/fiber-dm-753.jpg` |
+| DM-754 | `/products/fiber-door-dm-754` | ✅ `/images/doors/fiber-dm-754.jpg` |
+| DM-757 | `/products/fiber-door-dm-757` | ✅ `/images/doors/fiber-dm-757.jpg` |
+| DM-773 | `/products/fiber-door-dm-773` | ✅ `/images/doors/fiber-dm-773.jpg` + `fiber-dm-773-b.jpg` |
+| DM-776 | `/products/fiber-door-dm-776` | pending (no photograph supplied) |
+| DM-777 | `/products/fiber-door-dm-777` | ✅ `/images/doors/fiber-dm-777.jpg` |
+| DM-799 | `/products/fiber-door-dm-799` | ✅ `/images/doors/fiber-dm-799.jpg` |
+
+Ply doors are listed as three lines under the `ply` type: Malaysian Ply, Melamine Ply and Ash Ply, each illustrated with Al-Imran catalogue photographs in `public/images/doors/`. These photographs carry the business's own promotional text (e.g. waterproof, anti-termite, lifetime guarantee); the site's own copy still does not repeat those claims.
