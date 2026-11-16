@@ -1,5 +1,6 @@
 import type { DrawingKind } from "@/components/art/drawing-kinds";
 import { STOCK_PHOTOS, type StockPhotoId } from "@/data/stock-photos";
+import { BRANDED_PHOTOS, BRANDED_DOOR_IDS, type BrandedPhotoId } from "@/data/branded-photos";
 
 /**
  * MEDIA REGISTRY — the single source of truth for every image slot on the site.
@@ -39,6 +40,8 @@ export interface Asset {
   representative?: boolean;
   /** CSS object-position for art-directed crops, e.g. "50% 30%". */
   focus?: string;
+  /** "contain" shows the whole photograph (over a blurred copy of itself) instead of cropping it to the frame. */
+  fit?: "cover" | "contain";
   /** Licensing record for stock imagery (see docs/ASSET-MANIFEST.md). */
   credit?: { creator: string | null; sourceUrl: string; license: string };
 }
@@ -83,6 +86,25 @@ const doorPhoto = (file: string, width: number, height: number, alt: string, foc
 /** Navy-backdrop fiber catalogue shots: the door sits right of centre. */
 const fiber = (model: string, alt: string) => doorPhoto(`fiber-${model.toLowerCase()}`, 1371, 1148, `Fiber door ${model}: ${alt}`, "100% 50%");
 const ply = (file: string, kind: string, alt: string) => doorPhoto(file, 1122, 1402, `${kind} door: ${alt}`);
+
+/** Al-Imran branded photograph (public/images/branded/), shown as the business's own work. */
+export function branded(id: BrandedPhotoId, focus?: string): Asset {
+  const p = BRANDED_PHOTOS[id];
+  return {
+    status: "original",
+    src: p.src,
+    width: p.width,
+    height: p.height,
+    alt: p.alt,
+    brief: "Al-Imran branded photograph supplied by the business.",
+    surface: "walnut-panel",
+    focus,
+    fit: "contain",
+  };
+}
+
+/** All branded door photographs, for the Doors gallery. */
+export const brandedDoors = (): Asset[] => BRANDED_DOOR_IDS.map((id) => branded(id));
 
 const generated = (surface: TextureId, alt: string): Asset => ({
   status: "generated",

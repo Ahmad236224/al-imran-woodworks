@@ -1,6 +1,6 @@
 import type { Category, Subcategory, Verification } from "@/types/catalogue";
 import type { DrawingKind } from "@/components/art/drawing-kinds";
-import { media } from "@/data/assets";
+import { branded, brandedDoors, media } from "@/data/assets";
 
 /**
  * The nine service categories confirmed in the client brief.
@@ -55,7 +55,7 @@ export const categories: Category[] = [
     hero: media("door-arched-gate"),
     heroPortrait: media("door-hero-portrait"),
     heroLineup: [media("hero-door-1"), media("hero-door-2"), media("hero-door-3"), media("hero-door-4"), media("hero-door-5"), media("hero-door-6"), media("hero-door-7"), media("hero-door-8")],
-    gallery: [media("fiber-dm-773-b"), media("ply-melamine-3"), media("fiber-dm-799"), media("ply-malaysian-4"), media("fiber-dm-777"), media("ply-melamine-6")],
+    gallery: brandedDoors(),
     drawing: "door-double-grooved",
     verification: "client-material",
     publication: "published",
@@ -118,8 +118,8 @@ export const categories: Category[] = [
     name: "Beds",
     navLabel: "Beds",
     intro: "Wooden beds and the pieces around them, made as one calm room.",
-    hero: media("bed-hero"),
-    gallery: [media("bed-2"), media("bed-calm"), media("bed-3")],
+    hero: branded("bed-01"),
+    gallery: [branded("bed-02"), branded("bed-03"), branded("bed-04"), branded("bed-05"), branded("bed-06"), branded("bed-07"), branded("bed-08"), branded("bed-09")],
     drawing: "bed",
     verification: "client-material",
     publication: "published",
@@ -140,8 +140,8 @@ export const categories: Category[] = [
     navLabel: "Sofas",
     intro: "Two worlds, made with equal care: contemporary sofas and traditional carved wooden sofa sets.",
     hero: media("sofa-modern"),
-    heroSecond: media("sofa-traditional"),
-    gallery: [media("sofa-traditional-2"), media("detail-chiniot"), media("sofa-modern-2")],
+    heroSecond: branded("sofa-01"),
+    gallery: [branded("sofa-02"), media("sofa-traditional"), media("sofa-modern-2")],
     drawing: "sofa",
     verification: "client-material",
     publication: "published",
@@ -161,8 +161,8 @@ export const categories: Category[] = [
     name: "Dewan",
     navLabel: "Dewan",
     intro: "The dewan: low, generous wooden seating for the drawing room.",
-    hero: media("dewan-hero"),
-    gallery: [media("dewan-2"), media("detail-carving"), media("sofa-traditional")],
+    hero: branded("dewan-01"),
+    gallery: [branded("dewan-02"), branded("dewan-03"), branded("dewan-04"), branded("dewan-05"), branded("dewan-06"), branded("dewan-07")],
     drawing: "dewan",
     verification: "client-material",
     publication: "published",

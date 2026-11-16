@@ -24,6 +24,8 @@ export interface PlateViewProps {
   zoom?: boolean;
   /** Fill the parent (parent must be positioned). */
   fill?: boolean;
+  /** Override the asset's own fit: "cover" fills the frame (banners), "contain" shows the whole photo. */
+  fit?: "cover" | "contain";
   /** data-reveal hook for the motion system. */
   reveal?: "mask" | "fade" | "up";
 }
@@ -48,7 +50,9 @@ export function PlateView({
   zoom,
   fill,
   reveal,
+  fit,
 }: PlateViewProps) {
+  const contain = (fit ?? asset.fit) === "contain";
   const hasPhoto = (asset.status === "original" || asset.status === "stock") && asset.src;
   const surface = TEXTURES[asset.surface];
   const lightSurface = LIGHT_SURFACES.includes(asset.surface);
@@ -72,7 +76,21 @@ export function PlateView({
     >
       <div className="plate-media absolute inset-0">
         <div className="absolute inset-0">
-        {hasPhoto ? (
+        {hasPhoto && contain ? (
+          <>
+            {/* the same photo, blurred, fills the frame so the whole picture can sit on top uncropped */}
+            <Image src={asset.src!} alt="" aria-hidden="true" fill sizes="64px" loading="lazy" className="scale-110 object-cover opacity-70 blur-2xl" />
+            <Image
+              src={asset.src!}
+              alt={asset.alt}
+              fill
+              sizes={sizes}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
+              className="object-contain"
+            />
+          </>
+        ) : hasPhoto ? (
           <Image
             src={asset.src!}
             alt={asset.alt}

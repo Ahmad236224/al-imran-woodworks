@@ -61,7 +61,7 @@ export function FeaturedSection({ items }: { items: FeaturedItem[] }) {
         <ul className="rail -mx-[var(--gutter)] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] pb-2 [scroll-padding-inline:var(--gutter)] md:mx-0 md:grid md:grid-cols-3 md:gap-x-[clamp(0.75rem,0.4rem+1.4vw,1.5rem)] md:gap-y-12 md:overflow-visible md:px-0 md:pb-0">
           {items.map(({ product, categoryName, attributes }) => (
             <li key={product.slug} className="w-[78vw] max-w-[22rem] shrink-0 snap-start md:w-auto md:max-w-none">
-              <ProductCard product={product} categoryName={categoryName} attributes={attributes} sizes="(min-width: 768px) 32vw, 78vw" />
+              <ProductCard product={product} categoryName={categoryName} attributes={attributes} aspect="aspect-[4/5]" sizes="(min-width: 768px) 32vw, 78vw" />
             </li>
           ))}
         </ul>

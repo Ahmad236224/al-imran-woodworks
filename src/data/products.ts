@@ -1,6 +1,6 @@
 import type { CategorySlug, Product, Verification } from "@/types/catalogue";
 import type { DrawingKind } from "@/components/art/drawing-kinds";
-import { ASSETS, representative, slot, type AssetId, type TextureId } from "@/data/assets";
+import { ASSETS, branded, representative, slot, type AssetId, type MediaRef, type TextureId } from "@/data/assets";
 
 /**
  * PRODUCT CATALOGUE
@@ -44,7 +44,7 @@ interface Base {
   askQuantity?: boolean;
   photoBrief: string;
   /** Registered media, shown as "Representative image" until Al-Imran photography is approved. */
-  photos?: AssetId[];
+  photos?: MediaRef[];
 }
 
 function commission(b: Base): Product {
@@ -59,7 +59,7 @@ function commission(b: Base): Product {
     styles: b.styles ?? [],
     shortDescription: b.shortDescription,
     description: b.description,
-    gallery: b.photos?.length ? b.photos.map(representative) : [slot(b.surface, b.drawing, b.name, b.photoBrief)],
+    gallery: b.photos?.length ? b.photos.map((m) => (typeof m === "string" ? representative(m) : m)) : [slot(b.surface, b.drawing, b.name, b.photoBrief)],
     material: b.material ?? null,
     finish: null,
     dimensions: TBC,
@@ -125,7 +125,7 @@ function fiberModel(model: string, surface: TextureId, related: string[], photos
 }
 
 /** Door construction lines: one per confirmed type. */
-function doorType(slug: string, type: string, name: string, line: string, photos: AssetId[], related: string[], extra: Partial<Base> = {}): Product {
+function doorType(slug: string, type: string, name: string, line: string, photos: MediaRef[], related: string[], extra: Partial<Base> = {}): Product {
   return commission({
     slug,
     name,
@@ -151,7 +151,7 @@ export const products: Product[] = [
   // 01 — Doors: styles ------------------------------------------------------------
   commission({
     slug: "double-entrance-door",
-    photos: ["door-double-carved", "door-double", "door-hardware"],
+    photos: [branded("door-062"), branded("door-063"), branded("door-101")],
     name: "Double Entrance Door",
     category: "doors",
     subcategory: null,
@@ -173,7 +173,7 @@ export const products: Product[] = [
   }),
   commission({
     slug: "geometric-pattern-door",
-    photos: ["door-heritage", "door-geometric"],
+    photos: [branded("door-004"), branded("door-092"), branded("door-043"), branded("door-106"), branded("door-034")],
     name: "Geometric Pattern Door",
     category: "doors",
     subcategory: null,
@@ -195,7 +195,7 @@ export const products: Product[] = [
   }),
   commission({
     slug: "carved-wooden-door",
-    photos: ["door-carved", "door-lotus", "door-arched", "door-handle"],
+    photos: [branded("door-038"), branded("door-002"), branded("door-088")],
     name: "Carved Wooden Door",
     category: "doors",
     subcategory: null,
@@ -217,7 +217,7 @@ export const products: Product[] = [
   }),
   commission({
     slug: "traditional-panel-door",
-    photos: ["door-panel", "door-studded", "door-handle"],
+    photos: [branded("door-015"), branded("door-039"), branded("door-091"), branded("door-008")],
     name: "Traditional Panel Door",
     category: "doors",
     subcategory: null,
@@ -238,7 +238,7 @@ export const products: Product[] = [
   }),
   commission({
     slug: "flush-door",
-    photos: ["door-flush", "door-minimal"],
+    photos: [branded("door-096"), branded("door-052"), branded("door-030"), branded("door-057")],
     name: "Flush Door",
     category: "doors",
     subcategory: null,
@@ -264,7 +264,7 @@ export const products: Product[] = [
     material: "MDF",
   }),
   doorType("hdf-door", "hdf", "HDF Door", "HDF doors with crisp, pressed or moulded faces.", ["door-corridor"], ["mdf-door", "hdx-door", "malaysian-ply-door"]),
-  doorType("cnc-door", "cnc", "CNC Door", "Machine-routed patterns, crisp and repeatable from door to door.", ["door-geometric", "door-heritage"], ["geometric-pattern-door", "mdf-door", "double-entrance-door"], {
+  doorType("cnc-door", "cnc", "CNC Door", "Machine-routed patterns, crisp and repeatable from door to door.", [branded("door-083"), branded("door-041"), branded("door-079"), branded("door-097"), branded("door-049")], ["geometric-pattern-door", "mdf-door", "double-entrance-door"], {
     styles: ["decorative"],
     drawing: "door-cnc",
   }),
@@ -400,7 +400,7 @@ export const products: Product[] = [
   // 04 — Beds ---------------------------------------------------------------------------
   commission({
     slug: "wooden-bed",
-    photos: ["bed-hero", "bed-2", "bed-3"],
+    photos: [branded("bed-01"), branded("bed-02"), branded("bed-03"), branded("bed-04")],
     name: "Wooden Bed",
     category: "beds",
     subcategory: "beds",
@@ -419,7 +419,7 @@ export const products: Product[] = [
   }),
   commission({
     slug: "bedroom-furniture-set",
-    photos: ["bed-calm", "bed-hero"],
+    photos: [branded("bed-05"), branded("bed-06"), branded("bed-07"), branded("bed-08"), branded("bed-09")],
     name: "Bedroom Set",
     category: "beds",
     subcategory: "bedroom-sets",
@@ -459,7 +459,7 @@ export const products: Product[] = [
   }),
   commission({
     slug: "traditional-carved-sofa-set",
-    photos: ["sofa-traditional", "detail-chiniot", "sofa-traditional-2"],
+    photos: [branded("sofa-01"), branded("sofa-02"), "sofa-traditional"],
     name: "Traditional Carved Sofa Set",
     category: "sofas",
     subcategory: "traditional",
@@ -481,7 +481,7 @@ export const products: Product[] = [
   // 06 — Dewan --------------------------------------------------------------------------
   commission({
     slug: "wooden-dewan",
-    photos: ["dewan-hero", "detail-chiniot"],
+    photos: [branded("dewan-01"), branded("dewan-02"), branded("dewan-03"), branded("dewan-04"), branded("dewan-05"), branded("dewan-06"), branded("dewan-07")],
     name: "Wooden Dewan",
     category: "dewan",
     subcategory: "dewan",

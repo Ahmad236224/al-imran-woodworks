@@ -5,6 +5,7 @@ import { Plate } from "@/components/ui/Plate";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import { CategoryTiles } from "@/components/collections/CategoryTiles";
+import { CategoryGallery } from "@/components/collections/CategoryGallery";
 import { CategoryListing, CategoryListingFallback, type Facet } from "@/components/collections/CategoryListing";
 import { categoryHref, getCategories, getCategory, getCategoryTiles, getProductsByCategory } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
@@ -81,13 +82,7 @@ export default async function CategoryPage({ params }: Params) {
             <h2 id="gallery-title" className="display-s mb-6">
               Gallery
             </h2>
-            <ul className="grid grid-cols-2 gap-[clamp(0.5rem,0.3rem+0.8vw,1rem)] md:grid-cols-3">
-              {category.gallery.map((m, i) => (
-                <li key={i}>
-                  <Plate media={m} aspect="aspect-[4/5]" sizes="(min-width: 768px) 32vw, 48vw" />
-                </li>
-              ))}
-            </ul>
+            <CategoryGallery images={category.gallery.map(resolveMedia)} />
           </div>
         </section>
       )}
@@ -111,7 +106,7 @@ function CategoryBanner({ category }: { category: Category }) {
   return (
     <section data-tone="dark" aria-labelledby="category-title" className="relative isolate h-[min(60svh,36rem)] min-h-[24rem] overflow-hidden bg-ink text-bone">
       <div className="absolute inset-0 -z-10">
-        <Plate media={category.hero} fill sizes="100vw" priority hideLabel />
+        <Plate media={category.hero} fill fit="cover" sizes="100vw" priority hideLabel />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,23,22,.5),rgba(23,23,22,0)_30%,rgba(23,23,22,0)_45%,rgba(23,23,22,.75))]" />
       </div>
       <div className="shell flex h-full flex-col justify-between pb-[clamp(1.5rem,1rem+2vw,2.75rem)] pt-[calc(var(--header-h)+1rem)]">

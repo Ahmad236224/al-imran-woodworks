@@ -29,7 +29,7 @@ export function ProductCard({
   categoryName,
   attributes = [],
   sizes = "(min-width: 1024px) 30vw, (min-width: 480px) 46vw, 100vw",
-  aspect = "aspect-[4/5]",
+  aspect,
   className,
   style,
   headingLevel = "h3",
@@ -37,12 +37,14 @@ export function ProductCard({
 }: Props) {
   const Heading = headingLevel;
   const media = product.gallery[0];
+  // Frame follows the photograph: wide photos (beds, dewan) get a landscape card, doors stay tall.
+  const frame = aspect ?? (media?.width && media.height && media.width > media.height ? "aspect-[4/3]" : "aspect-[4/5]");
   const detail = attributes.length ? attributes.map((a) => a.value).join(" · ") : categoryName;
   const name = product.modelNumber ? `${product.name} ${product.modelNumber}` : product.name;
   return (
     <article className={cn("group relative flex h-full flex-col", className)} style={style}>
       <Link href={`/products/${product.slug}`} className="block flex-1 outline-offset-4" aria-label={product.modelNumber ? `${product.name}, model ${product.modelNumber}` : product.name}>
-        {media && <PlateView asset={media} aspect={aspect} sizes={sizes} zoom priority={priority} drawingClassName="opacity-90" />}
+        {media && <PlateView asset={media} aspect={frame} sizes={sizes} zoom priority={priority} drawingClassName="opacity-90" />}
         <Heading className="mt-3 text-[1rem] font-medium uppercase leading-snug tracking-[-0.01em]">
           {product.modelNumber ? (
             <>

@@ -22,6 +22,8 @@ export function ProductGallery({ images, title }: Props) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const n = images.length;
   const multi = n > 1;
+  const first = images[0];
+  const wide = Boolean(first?.width && first.height && first.width > first.height);
 
   const go = (i: number, focus = false) => {
     const next = (i + n) % n;
@@ -42,7 +44,7 @@ export function ProductGallery({ images, title }: Props) {
   return (
     <div role="region" aria-roledescription="gallery" aria-label={`${title} — images`}>
       <div
-        className="relative aspect-[4/5] touch-pan-y select-none overflow-hidden bg-parchment"
+        className={cn("relative touch-pan-y select-none overflow-hidden bg-parchment", wide ? "aspect-[4/3]" : "aspect-[4/5]")}
         tabIndex={multi ? 0 : undefined}
         aria-describedby={multi ? `${uid}-status` : undefined}
         onKeyDown={(e) => onKey(e, false)}
