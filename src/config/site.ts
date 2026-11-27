@@ -1,3 +1,5 @@
+import { cmsBusiness as cms } from "@/data/cms-business";
+
 /**
  * Central business configuration.
  *
@@ -28,19 +30,19 @@ export const business = {
     /** Source: the business's own Facebook page title, "Al-Imran wood works | Lahore". */
     city: "Lahore" as string | null,
     country: "Pakistan" as string | null,
-    /** Street address: not provided. Do not invent. */
-    address: null as string | null,
+    /** Street address: not provided. Do not invent. Editable in WordPress. */
+    address: (cms.address ?? null) as string | null,
     verifiedBy: "Facebook page title (public profile)",
   },
 
   /** Source: client brief. */
   ceo: "M. Imran Chughtai" as string | null,
 
-  /** Not provided. */
+  /** Not provided. Email, phone and hours are editable in WordPress (Settings → Business details). */
   foundingYear: null as number | null,
-  email: null as string | null,
-  phone: null as string | null,
-  openingHours: null as string | null,
+  email: (cms.email ?? null) as string | null,
+  phone: (cms.phone ?? null) as string | null,
+  openingHours: (cms.openingHours ?? null) as string | null,
   /** Service coverage is unconfirmed, so no geographic targeting is used in copy or schema. */
   serviceArea: null as string | null,
   /** Whether delivery/installation is offered is unconfirmed. */
@@ -49,13 +51,13 @@ export const business = {
   social: {
     instagram: {
       label: "Instagram",
-      handle: "@al_imranwoodworks123",
-      url: "https://www.instagram.com/al_imranwoodworks123/",
+      handle: cms.instagramHandle || "@al_imranwoodworks123",
+      url: cms.instagramUrl || "https://www.instagram.com/al_imranwoodworks123/",
     },
     facebook: {
       label: "Facebook",
-      handle: "Al-Imran Wood Works",
-      url: "https://www.facebook.com/profile.php?id=100054534036053",
+      handle: cms.facebookHandle || "Al-Imran Wood Works",
+      url: cms.facebookUrl || "https://www.facebook.com/profile.php?id=100054534036053",
     },
   },
 

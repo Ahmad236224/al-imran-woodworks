@@ -1,3 +1,5 @@
+import { cmsBusiness } from "@/data/cms-business";
+
 /**
  * WhatsApp enquiry helpers. Pure functions — unit tested in tests/unit/whatsapp.test.ts.
  *
@@ -24,10 +26,11 @@ export const BUSINESS_WHATSAPP_NUMBER = "+923014207829";
 
 /**
  * The business number every enquiry goes to. NEXT_PUBLIC_WHATSAPP_NUMBER overrides it
- * (set it to an empty string to show the "line being configured" state).
+ * (set it to an empty string to show the "line being configured" state); otherwise the number
+ * set in WordPress (Settings → Business details), then the built-in number.
  */
 export function configuredWhatsAppNumber(): string | null {
-  return normaliseWhatsAppNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? BUSINESS_WHATSAPP_NUMBER);
+  return normaliseWhatsAppNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? (cmsBusiness.whatsappNumber || BUSINESS_WHATSAPP_NUMBER));
 }
 
 export type EnquiryContext = "product" | "category" | "project" | "bespoke" | "general";

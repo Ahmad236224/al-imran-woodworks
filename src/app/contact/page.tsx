@@ -75,7 +75,32 @@ export default function ContactPage() {
               {place && (
                 <div>
                   <dt className="index text-graphite">(Workshop)</dt>
-                  <dd className="mt-1">{place}</dd>
+                  <dd className="mt-1">
+                    {business.location.address && <span className="block">{business.location.address}</span>}
+                    {place}
+                  </dd>
+                </div>
+              )}
+              {business.phone && (
+                <div>
+                  <dt className="index text-graphite">(Phone)</dt>
+                  <dd className="mt-1">
+                    <a href={`tel:${business.phone.replace(/[^\d+]/g, "")}`} className="link-reveal">{business.phone}</a>
+                  </dd>
+                </div>
+              )}
+              {business.email && (
+                <div>
+                  <dt className="index text-graphite">(Email)</dt>
+                  <dd className="mt-1 break-all">
+                    <a href={`mailto:${business.email}`} className="link-reveal">{business.email}</a>
+                  </dd>
+                </div>
+              )}
+              {business.openingHours && (
+                <div>
+                  <dt className="index text-graphite">(Hours)</dt>
+                  <dd className="mt-1">{business.openingHours}</dd>
                 </div>
               )}
               <div>

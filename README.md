@@ -17,6 +17,57 @@ npm run dev                     # http://localhost:3000
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Business WhatsApp number, international format (e.g. `92XXXXXXXXXX`). **Empty = enquiry sheet shows a safe "line being configured" state.** |
 | `NEXT_PUBLIC_SITE_URL` | Production origin (no trailing slash). Used for canonicals, sitemap, OG and links in WhatsApp messages. Until set, robots.txt blocks crawling. |
 | `NEXT_PUBLIC_LABEL_PLACEHOLDERS` | `false` hides "photograph pending / representative image" captions (keep `true` until real photos exist). |
+| `WORDPRESS_API_URL` | WordPress admin to pull content from (e.g. `http://localhost/al-imran-cms`). **Empty = static content in `src/data`.** See [WordPress admin](#wordpress-admin-headless-cms). |
+
+## WordPress admin (headless CMS)
+
+Products, collections, journal articles and business details are edited in WordPress. WordPress is only the
+admin: visitors still get the static Next.js site on Vercel, which pulls the content at build time.
+
+```
+WordPress (any PHP host)                       Next.js on Vercel
+  plugin wordpress/aiw-cms                       npm run build
+  GET /wp-json/aiw/v1/content  ──────────────▶   prebuild: scripts/cms-pull.mjs
+  on publish → Vercel Deploy Hook ──rebuild──▶     → src/data/cms-snapshot.json, cms-business.json
+                                                   → public/cms-media/ (Media Library photos)
+                                                 src/data/cms.ts lays it over src/data/*
+```
+
+| Edited in WordPress | Where | Notes |
+|---|---|---|
+| Products | **Products** | Name, slug, collection, range / door styles, model number, descriptions, features, material…, featured, Media Library photos, related, SEO. Photos left empty keep the ones in the code. New products appear automatically. A product needs a range (or, for doors, a style) or it is hidden, as before. |
+| Collections | **Collections** | The nine collections: name, menu label, intro, hero, gallery, SEO. They cannot be added or removed (their URLs and filters are in the code). |
+| Journal | **Journal** (Posts) | Title, standfirst, category, featured image (cover), date, body. In the body, *Heading* blocks and *Separator* blocks start sections; paragraphs and lists are supported. |
+| Business details | **Settings → Business details** | Email, phone, address, opening hours (shown on /contact when filled), WhatsApp number, Instagram/Facebook. |
+
+Rules: WordPress wins when it has products/articles; if it returns none, the static data is used. Without
+`WORDPRESS_API_URL` nothing changes. `npm run build` **fails** if WordPress is configured but unreachable, so a deploy
+never silently reverts to old content (Vercel keeps the previous deployment live). `npm run dev` only warns and keeps the
+last snapshot, and while it runs it re-pulls every 5 seconds (`CMS_WATCH_SECONDS`), so an edit saved in WordPress
+shows on the next page reload. A production build (`npm run build && npm start`) shows content as of its build:
+rebuild, or on Vercel let the Deploy Hook do it.
+
+### Local setup (XAMPP)
+
+1. Download WordPress from wordpress.org, unzip to `C:\xampp\htdocs\al-imran-cms`, create a MySQL database (e.g.
+   `al_imran_cms` in phpMyAdmin) and open `http://localhost/al-imran-cms` to install.
+2. Copy (or junction-link) `wordpress/aiw-cms` into `wp-content/plugins/` and activate **Al-Imran CMS (headless)**.
+3. Settings → Permalinks → *Post name* (pretty REST URLs).
+4. In this repo: `npm run cms:seed` (writes `cms-seed.json` from the current static content), then in WordPress
+   **Tools → Al-Imran import** → upload it. Re-importing skips existing records unless *Overwrite* is ticked.
+5. `.env.local`: `WORDPRESS_API_URL=http://localhost/al-imran-cms`, then `npm run dev`.
+6. Optional: Settings → Website (headless) → *Website URL* `http://localhost:3000` sends visitors of the WordPress
+   front end to the site.
+
+### Production
+
+1. Host WordPress on any PHP 8+ / MySQL host (e.g. `cms.<domain>`) with HTTPS, then repeat steps 2–4 (or migrate the
+   local database with a plugin such as *All-in-One WP Migration*).
+2. Vercel → Project → Settings → Environment Variables: `WORDPRESS_API_URL=https://cms.<domain>`.
+3. Vercel → Settings → Git → **Deploy Hooks**: create one for `main`, paste its URL into WordPress Settings → Website
+   (headless) → *Vercel Deploy Hook URL*, and set *Website URL*. Publishing or editing content then triggers a rebuild
+   about a minute later (several edits are batched into one).
+4. Set *Settings → Reading → Discourage search engines* in WordPress: only the Next.js site should be indexed.
 
 ## Check & test
 
@@ -46,7 +97,9 @@ No test opens wa.me or sends a message.
 | `src/lib/catalogue.ts`, `src/lib/content.ts` | Published-only data queries (drafts can never leak). |
 | `src/lib/whatsapp.ts` | Number normalisation, message builder, wa.me URL builder. |
 | `src/components/` | `layout/` header, menu, footer · `home/` hero + the five homepage sections · `collections/` listing with visual filters, category tiles · `products/` · `editorial/` · `enquiry/` WhatsApp sheet · `motion/` GSAP orchestration · `ui/` Plate, Rail, Breadcrumbs · `art/` placeholder drawings |
-| `scripts/` | Texture generator, asset-manifest / catalogue-register generators, screenshot & audit tools. |
+| `src/data/cms.ts`, `src/data/cms-business.ts` | WordPress content laid over the static data (snapshots are git-ignored). |
+| `wordpress/aiw-cms/` | WordPress plugin: content model, admin fields, `/wp-json/aiw/v1/content`, seed import, deploy hook. |
+| `scripts/` | `cms-pull.mjs` / `cms-export-seed.mjs` (WordPress), texture generator, asset-manifest / catalogue-register generators, screenshot & audit tools. |
 | `docs/` | `DESIGN-SYSTEM.md`, `ASSET-MANIFEST.md`, `BUSINESS-DETAILS.md`, `CATALOGUE-REGISTER.md`. |
 
 ## Common edits

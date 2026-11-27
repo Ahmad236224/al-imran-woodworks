@@ -15,11 +15,11 @@ import { ASSETS, branded, representative, slot, type AssetId, type MediaRef, typ
  *  - No prices, stock levels or ratings exist in this data model by design.
  */
 
-const DEFAULT_FINISHES = ["Natural wood tone", "Dark walnut tone", "Light oak tone", "Painted / lacquered colour", "Not sure yet — advise me"];
-const DOOR_SIZES = ["Standard single opening", "Double opening", "Custom — I will share measurements"];
-const FURNITURE_SIZES = ["I will share measurements", "Need a site visit to measure", "Not sure yet"];
+export const DEFAULT_FINISHES = ["Natural wood tone", "Dark walnut tone", "Light oak tone", "Painted / lacquered colour", "Not sure yet — advise me"];
+export const DOOR_SIZES = ["Standard single opening", "Double opening", "Custom — I will share measurements"];
+export const FURNITURE_SIZES = ["I will share measurements", "Need a site visit to measure", "Not sure yet"];
 
-const TBC = { status: "to-be-confirmed" as const, note: "Sizes are confirmed on enquiry. Share your opening or room measurements and we will advise." };
+export const TBC = { status: "to-be-confirmed" as const, note: "Sizes are confirmed on enquiry. Share your opening or room measurements and we will advise." };
 
 interface Base {
   slug: string;

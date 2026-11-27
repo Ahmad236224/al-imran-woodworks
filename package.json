@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
+    "predev": "node scripts/cms-pull.mjs",
     "build": "next build",
+    "prebuild": "node scripts/cms-pull.mjs --strict",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "postinstall": "node scripts/cms-pull.mjs --ensure",
+    "cms:pull": "node scripts/cms-pull.mjs",
+    "cms:seed": "node --no-warnings scripts/cms-export-seed.mjs > cms-seed.json"
   },
   "dependencies": {
     "gsap": "^3.15.0",

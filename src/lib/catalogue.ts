@@ -1,5 +1,6 @@
-import { categories } from "@/data/categories";
-import { products } from "@/data/products";
+import { categories as staticCategories } from "@/data/categories";
+import { products as staticProducts } from "@/data/products";
+import { withCmsCategories, withCmsProducts } from "@/data/cms";
 import { servicesNav } from "@/config/navigation";
 import type { Category, CategorySlug, Product, Subcategory } from "@/types/catalogue";
 
@@ -7,6 +8,10 @@ import type { Category, CategorySlug, Product, Subcategory } from "@/types/catal
  * Catalogue queries. Pages must read catalogue data through these helpers so that
  * draft / unverified records can never leak into rendered pages, links or the sitemap.
  */
+
+// WordPress content (when configured) laid over the static catalogue. See src/data/cms.ts.
+const categories = withCmsCategories(staticCategories);
+const products = withCmsProducts(staticProducts);
 
 const isPublished = <T extends { publication: string }>(x: T) => x.publication === "published";
 

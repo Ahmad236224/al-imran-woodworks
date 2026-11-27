@@ -13,3 +13,9 @@ next-env.d.ts
 .DS_Store
 .next-wa/
 .next-qa/
+
+# WordPress (headless CMS) snapshots, written by scripts/cms-pull.mjs
+src/data/cms-snapshot.json
+src/data/cms-business.json
+public/cms-media/
+cms-seed.json

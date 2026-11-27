@@ -1,10 +1,14 @@
-import { articles } from "@/data/journal";
+import { articles as staticArticles } from "@/data/journal";
+import { withCmsArticles } from "@/data/cms";
 import type { JournalArticle } from "@/types/catalogue";
 
 /**
  * Editorial queries. Pages read journal articles only through these helpers so that
  * drafts can never leak into rendered pages, links or the sitemap.
  */
+
+// WordPress journal posts (when configured) replace the static articles. See src/data/cms.ts.
+const articles = withCmsArticles(staticArticles);
 
 const isPublished = <T extends { publication: string }>(x: T) => x.publication === "published";
 
